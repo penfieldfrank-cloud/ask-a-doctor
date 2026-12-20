@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask a Doctor Uganda — Online Medical Consultation & Video Call</title>
+  <meta name="description" content="Ask a Doctor Uganda. Consult licensed doctors online via video call. Pay easily with MTN or Airtel Mobile Money in UGX.">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="LSzfbcHDPQh45ggbBVxdjQW9gl-2Xmn2Zky4xKZe7V8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, system-ui, sans-serif; background: #f0f4f8; color: #1a202c; padding: 16px; padding-bottom: 60px; }
+    .top-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .top-bar button { padding: 8px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .top-bar button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 22px; color: #2563eb; }
+    header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .doctor-card, .booking-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .doctor-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .doctor-card .info h3, .booking-card h3 { font-size: 16px; }
+    .doctor-card .info p, .booking-card p { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .doctor-card .info .fee { color: #2563eb; font-weight: 600; margin-top: 6px; }
+    .doctor-card button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; }
+    .modal h2 { font-size: 18px; margin-bottom: 4px; }
+    .modal .sub { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+    .modal input, .modal textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; font-family: inherit; }
+    .modal textarea { resize: vertical; min-height: 70px; }
+    .modal .pay-btn { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .modal .cancel, .success .book-again { width: 100%; background: transparent; border: none; color: #64748b; padding: 10px; font-size: 14px; cursor: pointer; }
+    .success { display: none; background: #fff; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .success.show { display: block; }
+    .success .check { width: 60px; height: 60px; background: #16a34a; color: #fff; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+    .success h2 { font-size: 18px; margin-bottom: 8px; }
+    .success p { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+    .success .join-btn, .booking-card a { display: inline-block; background: #2563eb; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .booking-card a { background: #16a34a; padding: 8px 14px; font-size: 13px; margin-top: 8px; }
+    .success .book-again { border: 1px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 12px; font-weight: 600; margin-top: 12px; }
+    #doctorView { display: none; }
+    .empty-msg { text-align: center; color: #64748b; padding: 30px 10px; background: #fff; border-radius: 12px; font-size: 14px; }
+
+    .login-box { background: #fff; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
+    .login-box input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; }
+    .login-box button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .login-box p { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+    #loginError { color: #dc2626; font-size: 13px; margin-top: 8px; }
+
+    .symptom-box { background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #334155; border-radius: 4px; }
+
+    .info-section { background: #fff; border-radius: 12px; padding: 18px; margin-top: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .info-section h2 { font-size: 17px; color: #1e293b; margin-bottom: 10px; }
+    .info-section p, .info-section li { font-size: 14px; color: #475569; line-height: 1.55; }
+    .info-section ol, .info-section ul { padding-left: 20px; margin-top: 8px; }
+    .info-section li { margin-bottom: 6px; }
+    .faq-item { margin-top: 10px; }
+    .faq-item h3 { font-size: 14px; color: #1e293b; margin-bottom: 4px; }
+    .faq-item p { font-size: 13px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button id="btnPatient" class="active" onclick="switchView('patient')">Patient</button>
+    <button id="btnDoctor" onclick="switchView('doctor')">Doctor</button>
+  </div>
+
+  <!-- PATIENT VIEW -->
+  <div id="patientView">
+    <header>
+      <h1>Ask a Doctor</h1>
+      <p>Choose a doctor · Pay via Mobile Money · Get consultation link</p>
+    </header>
+    <div id="doctorList"></div>
+
+    <div class="modal-bg" id="payModal">
+      <div class="modal">
+        <h2>Pay <span id="payFee"></span> UGX</h2>
+        <p class="sub">Doctor: <b id="payDoctor"></b></p>
+        <input id="patientName" placeholder="Your full name">
+        <input id="phone" placeholder="Mobile Money number (e.g. 0772123456)" type="tel">
+        <textarea id="symptoms" placeholder="Briefly describe your symptoms (optional)"></textarea>
+        <button class="pay-btn" onclick="processPayment()">Pay Now</button>
+        <button class="cancel" onclick="closeModal()">Cancel</button>
+        <p id="payMsg" style="color:#dc2626; font-size:13px; text-align:center; margin-top:8px;"></p>
+      </div>
+    </div>
+
+    <div class="success" id="successBox">
+      <div class="check">✓</div>
+      <h2>Payment Received</h2>
+      <p><span id="successDoctor"></span> will see you shortly.</p>
+      <a id="consultLink" class="join-btn" href="#" target="_blank" rel="noopener">Join Video Consultation</a>
+      <button class="book-again" onclick="resetApp()">Book Another</button>
+    </div>
+
+    <!-- SEO TEXT CONTENT -->
+    <div class="info-section">
+      <h2>How It Works</h2>
+      <ol>
+        <li><strong>Choose a doctor</strong> — Select a doctor based on specialty and consultation fee in UGX.</li>
+        <li><strong>Pay via Mobile Money</strong> — Send payment using MTN Mobile Money or Airtel Money.</li>
+        <li><strong>Describe your symptoms</strong> — Tell the doctor briefly what you need help with.</li>
+        <li><strong>Join video consultation</strong> — Tap the link to join a secure live video call in your browser.</li>
+      </ol>
+    </div>
+
+    <div class="info-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>How much does an online doctor consultation cost in Uganda?</h3>
+        <p>Consultation fees range from 15,000 UGX to 55,000 UGX depending on the doctor's specialty.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I pay?</h3>
+        <p>You pay using Mobile Money (MTN or Airtel) directly when booking your doctor.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do I need to download an app?</h3>
+        <p>No. The consultation opens directly in your phone browser through a secure video link.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Are the doctors licensed?</h3>
+        <p>All doctors listed on Ask a Doctor are qualified medical practitioners. Patients should confirm the doctor's registration details before consultation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR VIEW -->
+  <div id="doctorView">
+    <header>
+      <h1>Doctor Dashboard</h1>
+      <p id="doctorSubtitle">Secure login with your doctor email</p>
+    </header>
+
+    <div id="doctorLogin" class="login-box">
+      <input id="doctorEmail" type="email" placeholder="Doctor email">
+      <input id="doctorPassword" type="password" placeholder="Password">
+      <button onclick="loginDoctor()">Login</button>
+      <p id="loginError"></p>
+    </div>
+
+    <div id="doctorDashboard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button onclick="listenBookings(currentDoctor.id)" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh</button>
+        <button onclick="logoutDoctor()" style="background:#e2e8f0; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Logout</button>
+      </div>
+      <div id="bookingList"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDncSRxwZ34Vv-H7u58Wvp7WtraBwZYNkY",
+      authDomain: "ask-a-doctor-78cae.firebaseapp.com",
+      databaseURL: "https://ask-a-doctor-78cae-default-rtdb.firebaseio.com",
+      projectId: "ask-a-doctor-78cae",
+      storageBucket: "ask-a-doctor-78cae.firebasestorage.app",
+      messagingSenderId: "175657742047",
+      appId: "1:175657742047:web:0cc3a894a43afc4492836a",
+      measurementId: "G-KH6W2XT1D2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const doctors = [
+      { id: 'd1', email: 'joanitah280@gmail.com', name: 'Dr. Joanitah', specialty: 'Urology', fee: 55000 },
+      { id: 'd2', email: 'kisuuleflane@gmail.com', name: 'Dr. Kisuule Flane', specialty: 'Obstetrics & Gynaecology', fee: 55000 },
+      { id: 'd3', email: 'nabunya2546@gmail.com', name: 'Dr. Nabunya', specialty: 'General Medicine', fee: 15000 },
+      { id: 'd4', email: 'penfieldfrank@gmail.com', name: 'Dr. Penfield Frank', specialty: 'General Medicine', fee: 15000 },
+      { id: 'd5', email: 'weereinnocent@gmail.com', name: 'Dr. Weere Innocent', specialty: 'Pediatrics', fee: 25000 }
+    ];
+
+    let selectedDoctor = null;
+    let currentDoctor = null;
+
+    function switchView(view) {
+      document.getElementById('patientView').style.display = view === 'patient' ? 'block' : 'none';
+      document.getElementById('doctorView').style.display = view === 'doctor' ? 'block' : 'none';
+      document.getElementById('btnPatient').classList.toggle('active', view === 'patient');
+      document.getElementById('btnDoctor').classList.toggle('active', view === 'doctor');
+
+      if (view === 'doctor') {
+        if (currentDoctor) {
+          document.getElementById('doctorLogin').style.display = 'none';
+          document.getElementById('doctorDashboard').style.display = 'block';
+          listenBookings(currentDoctor.id);
+        } else {
+          document.getElementById('doctorLogin').style.display = 'block';
+          document.getElementById('doctorDashboard').style.display = 'none';
+        }
+      }
+    }
+
+    function renderDoctors() {
+      document.getElementById('doctorList').innerHTML = doctors.map(d => `
+        <div class="doctor-card">
+          <div class="info">
+            <h3>${d.name}</h3>
+            <p>${d.specialty}</p>
+            <p class="fee">${d.fee.toLocaleString()} UGX</p>
+          </div>
+          <button onclick="openPay('${d.id}')">Book</button>
+        </div>
+      `).join('');
+    }
+
+    function openPay(id) {
+      selectedDoctor = doctors.find(d => d.id === id);
+      document.getElementById('payFee').textContent = selectedDoctor.fee.toLocaleString();
+      document.getElementById('payDoctor').textContent = selectedDoctor.name;
+      document.getElementById('payModal').classList.add('show');
+      document.getElementById('payMsg').textContent = '';
+    }
+
+    function closeModal() {
+      document.getElementById('payModal').classList.remove('show');
+    }
+
+    function processPayment() {
+      const name = document.getElementById('patientName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const symptoms = document.getElementById('symptoms').value.trim();
+      const payMsg = document.getElementById('payMsg');
+
+      if (!name) return payMsg.textContent = 'Please enter your name';
+      if (!phone) return payMsg.textContent = 'Please enter your phone number';
+      if (phone.length < 10) return payMsg.textContent = 'Enter a valid phone number';
+
+      payMsg.style.color = '#2563eb';
+      payMsg.textContent = 'Processing payment...';
+
+      setTimeout(() => {
+        const roomName = 'AskDoctor-' + Math.random().toString(36).slice(2, 8);
+        const videoUrl = 'https://meet.jit.si/' + roomName + '#' + encodeURIComponent(name);
+
+        db.ref('bookings/' + selectedDoctor.id).push({
+          doctorId: selectedDoctor.id,
+          doctorName: selectedDoctor.name,
+          patientName: name,
+          phone,
+          symptoms: symptoms || 'Not provided',
+          fee: selectedDoctor.fee,
+          videoUrl,
+          time: new Date().toLocaleString()
+        }).then(() => {
+          closeModal();
+          showSuccess(name, videoUrl);
+        }).catch(err => {
+          payMsg.style.color = '#dc2626';
+          payMsg.textContent = 'Failed to save booking: ' + err.message;
+        });
+      }, 1000);
+    }
+
+    function showSuccess(patientName, videoUrl) {
+      document.getElementById('successDoctor').textContent = selectedDoctor.name;
+      const link = document.getElementById('consultLink');
+      link.href = videoUrl;
+      link.textContent = 'Join Video Consultation';
+      document.getElementById('doctorList').style.display = 'none';
+      document.getElementById('successBox').classList.add('show');
+    }
+
+    function resetApp() {
+      document.getElementById('successBox').classList.remove('show');
+      document.getElementById('doctorList').style.display = 'block';
+      document.getElementById('patientName').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('symptoms').value = '';
+      document.getElementById('payMsg').textContent = '';
+    }
+
+    function loginDoctor() {
+      const email = document.getElementById('doctorEmail').value.trim().toLowerCase();
+      const password = document.getElementById('doctorPassword').value;
+      const errBox = document.getElementById('loginError');
+      errBox.textContent = 'Logging in...';
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(cred => {
+          const userEmail = (cred.user.email || '').toLowerCase();
+          const doc = doctors.find(d => d.email.toLowerCase() === userEmail);
+
+          if (!doc) {
+            errBox.textContent = 'This email is not registered as a doctor in the app.';
+            auth.signOut();
+            return;
+          }
+
+          currentDoctor = doc;
+          errBox.textContent = '';
+          document.getElementById('doctorPassword').value = '';
+          document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + doc.name;
+          document.getElementById('doctorLogin').style.display = 'none';
+          document.getElementById('doctorDashboard').style.display = 'block';
+          listenBookings(doc.id);
+        })
+        .catch(err => {
+          errBox.textContent = 'Login failed: ' + err.message;
+        });
+    }
+
+    function logoutDoctor() {
+      auth.signOut();
+      currentDoctor = null;
+      document.getElementById('doctorSubtitle').textContent = 'Secure login with your doctor email';
+      document.getElementById('doctorDashboard').style.display = 'none';
+      document.getElementById('doctorLogin').style.display = 'block';
+      document.getElementById('doctorEmail').value = '';
+      document.getElementById('doctorPassword').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('bookingList').innerHTML = '';
+    }
+
+    function listenBookings(doctorId) {
+      const list = document.getElementById('bookingList');
+      list.innerHTML = '<div class="empty-msg">Loading bookings...</div>';
+
+      db.ref('bookings/' + doctorId).once('value', snapshot => {
+        const data = snapshot.val();
+        if (!data) {
+          list.innerHTML = '<div class="empty-msg">No bookings yet for ' + currentDoctor.name + '.</div>';
+          return;
+        }
+
+        const bookings = Object.values(data).reverse();
+
+        list.innerHTML = bookings.map(b => `
+          <div class="booking-card">
+            <h3>${b.patientName} (${b.phone})</h3>
+            <p>Paid: ${b.fee.toLocaleString()} UGX</p>
+            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
+            <p>Time: ${b.time}</p>
+            <a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>
+          </div>
+        `).join('');
+      }).catch(err => {
+        list.innerHTML = '<div class="empty-msg">Database read error: ' + err.message + '</div>';
+      });
+    }
+
+    renderDoctors();
+  </script>
+</body>
+</html>
