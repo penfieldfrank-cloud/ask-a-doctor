@@ -27,16 +27,21 @@
 
     .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-bg.show { display: flex; }
-    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; }
     .modal h2 { font-size: 18px; margin-bottom: 4px; }
     .modal .sub { color: #64748b; font-size: 13px; margin-bottom: 12px; }
     .modal input, .modal textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; font-family: inherit; }
     .modal textarea { resize: vertical; min-height: 60px; }
 
-    .momo-box { background: #fefce8; border: 1px solid #fde047; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 14px; }
-    .momo-box h3 { font-size: 15px; color: #854d0e; margin-bottom: 6px; }
-    .momo-box p { margin-bottom: 4px; color: #713f12; }
+    .momo-box { background: #fefce8; border: 1px solid #fde047; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 14px; }
+    .momo-box h3 { font-size: 15px; color: #854d0e; margin-bottom: 8px; }
+    .momo-box p { margin-bottom: 6px; color: #713f12; }
     .momo-box strong { color: #000; font-size: 16px; }
+
+    .amount-big { font-size: 22px; font-weight: 800; color: #b45309; margin: 6px 0; }
+    .copy-btn { background: #facc15; color: #713f12; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    .momo-steps { background: #fff; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; color: #334155; line-height: 1.5; }
+    .momo-steps ol { padding-left: 18px; }
 
     .modal .pay-btn { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; }
     .modal .cancel, .success .book-again { width: 100%; background: transparent; border: none; color: #64748b; padding: 10px; font-size: 14px; cursor: pointer; }
@@ -70,6 +75,7 @@
 
     .action-btn { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 6px; }
     .action-btn.green { background: #16a34a; }
+    .action-btn.whatsapp { background: #25d366; }
     .action-btn.gray { background: #64748b; }
 
     .payout-form { background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
@@ -115,16 +121,30 @@
         <p class="sub">Doctor: <b id="payDoctor"></b></p>
 
         <div class="momo-box">
-          <h3>1. Send Money via Mobile Money:</h3>
-          <p><strong>MTN:</strong> <span id="mtnNumDisplay"></span> (Ask a Doctor)</p>
+          <h3>Step 1: Send Mobile Money</h3>
+          <p>Send <span class="amount-big" id="momoAmount"></span> UGX to:</p>
+          <p>
+            <strong>MTN:</strong> <span id="mtnNumDisplay"></span>
+            <button class="copy-btn" onclick="copyMtnNumber()">Copy</button>
+          </p>
           <p id="airtelRow"><strong>Airtel:</strong> <span id="airtelNumDisplay"></span></p>
-          <p><strong>Amount:</strong> <span id="momoAmount"></span> UGX</p>
+
+          <div class="momo-steps">
+            <b>How to send via MTN Uganda:</b>
+            <ol>
+              <li>Dial <b>*165#</b> on your phone</li>
+              <li>Choose <b>Send Money</b></li>
+              <li>Enter the number above and the exact amount</li>
+              <li>Confirm with your MTN MoMo PIN</li>
+              <li>Copy the <b>Transaction ID</b> from the SMS you receive</li>
+            </ol>
+          </div>
         </div>
 
-        <p class="sub" style="margin-top:8px;">2. Enter your details & Mobile Money Transaction ID:</p>
+        <p class="sub" style="margin-top:8px;">Step 2: Enter your details & Mobile Money Transaction ID:</p>
         <input id="patientName" placeholder="Your full name">
         <input id="phone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
-        <input id="txnId" placeholder="Mobile Money Transaction ID / Receipt No.">
+        <input id="txnId" placeholder="Mobile Money Transaction ID / Receipt No." style="text-transform:uppercase;">
         <textarea id="symptoms" placeholder="Briefly describe your symptoms (optional)"></textarea>
         <button class="pay-btn" onclick="submitManualPayment()">Confirm Payment</button>
         <button class="cancel" onclick="closeModal()">Cancel</button>
@@ -135,8 +155,10 @@
     <div class="success" id="successBox">
       <div class="check">✓</div>
       <h2>Booking Submitted</h2>
-      <p><span id="successDoctor"></span> will verify your payment and see you shortly.</p>
+      <p><span id="successDoctor"></span> will verify your payment shortly and join you in the video room.</p>
       <a id="consultLink" class="join-btn" href="#" target="_blank" rel="noopener">Join Video Consultation</a>
+      <br>
+      <a id="notifyWhatsAppLink" class="action-btn whatsapp" href="#" target="_blank" rel="noopener">Notify Doctor on WhatsApp</a>
       <button class="book-again" onclick="resetApp()">Book Another</button>
     </div>
 
@@ -186,6 +208,10 @@
         <div id="payoutSaved" class="payout-saved" style="display:none;"></div>
         <input id="doctorPayoutNumber" placeholder="Your MTN/Airtel payout number (e.g. 0772...)">
         <button onclick="savePayoutNumber()">Save Payout Number</button>
+        <br><br>
+        <div id="waSaved" class="payout-saved" style="display:none;"></div>
+        <input id="doctorWhatsAppNumber" placeholder="Your WhatsApp number (e.g. 256772...)">
+        <button onclick="saveWhatsAppNumber()">Save WhatsApp Number</button>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -268,6 +294,14 @@
       }
     }
 
+    function copyMtnNumber() {
+      navigator.clipboard.writeText(MTN_NUMBER).then(() => {
+        alert('MTN number copied: ' + MTN_NUMBER);
+      }).catch(() => {
+        alert('Could not copy automatically. Number is: ' + MTN_NUMBER);
+      });
+    }
+
     function switchView(view) {
       document.getElementById('patientView').style.display = view === 'patient' ? 'block' : 'none';
       document.getElementById('doctorView').style.display = view === 'doctor' ? 'block' : 'none';
@@ -281,7 +315,7 @@
         if (currentDoctor) {
           document.getElementById('doctorLogin').style.display = 'none';
           document.getElementById('doctorDashboard').style.display = 'block';
-          loadPayoutNumber();
+          loadDoctorSettings();
           listenBookings(currentDoctor.id);
         } else {
           document.getElementById('doctorLogin').style.display = 'block';
@@ -327,10 +361,16 @@
       document.getElementById('payModal').classList.remove('show');
     }
 
+    function normalizeWhatsApp(num) {
+      let clean = (num || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '256' + clean.slice(1);
+      return clean;
+    }
+
     function submitManualPayment() {
       const name = document.getElementById('patientName').value.trim();
       const phone = document.getElementById('phone').value.trim();
-      const txnId = document.getElementById('txnId').value.trim();
+      const txnId = document.getElementById('txnId').value.trim().toUpperCase();
       const symptoms = document.getElementById('symptoms').value.trim();
       const payMsg = document.getElementById('payMsg');
 
@@ -344,7 +384,7 @@
       const roomName = 'AskDoctor-' + Math.random().toString(36).slice(2, 8);
       const videoUrl = 'https://meet.jit.si/' + roomName + '#' + encodeURIComponent(name);
 
-      db.ref('bookings/' + selectedDoctor.id).push({
+      const bookingData = {
         doctorId: selectedDoctor.id,
         doctorName: selectedDoctor.name,
         patientName: name,
@@ -358,20 +398,48 @@
         payoutStatus: 'not_sent',
         videoUrl,
         time: new Date().toLocaleString()
-      }).then(() => {
+      };
+
+      db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
+        // Also fetch the doctor's WhatsApp number to build the hidden WA link
+        return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value');
+      }).then(waSnap => {
+        const waNum = normalizeWhatsApp(waSnap.val());
         closeModal();
-        showSuccess(name, videoUrl);
+        showSuccess(bookingData, videoUrl, waNum);
       }).catch(err => {
         payMsg.style.color = '#dc2626';
         payMsg.textContent = 'Failed to save booking: ' + err.message;
       });
     }
 
-    function showSuccess(patientName, videoUrl) {
+    function buildWhatsAppMessage(b) {
+      return encodeURIComponent(
+        `New booking for ${b.doctorName}\n` +
+        `Patient: ${b.patientName}\n` +
+        `Phone: ${b.phone}\n` +
+        `Txn ID: ${b.txnId}\n` +
+        `Fee: ${b.fee.toLocaleString()} UGX\n` +
+        `Symptoms: ${b.symptoms}\n` +
+        `Video room: ${b.videoUrl}`
+      );
+    }
+
+    function showSuccess(bookingData, videoUrl, waNum) {
       document.getElementById('successDoctor').textContent = selectedDoctor.name;
       const link = document.getElementById('consultLink');
       link.href = videoUrl;
       link.textContent = 'Join Video Consultation';
+
+      const waLink = document.getElementById('notifyWhatsAppLink');
+      if (waNum) {
+        waLink.style.display = 'inline-block';
+        waLink.href = 'https://wa.me/' + waNum + '?text=' + buildWhatsAppMessage(bookingData);
+        waLink.textContent = 'Notify Doctor on WhatsApp';
+      } else {
+        waLink.style.display = 'none';
+      }
+
       document.getElementById('doctorList').style.display = 'none';
       document.getElementById('successBox').classList.add('show');
     }
@@ -386,7 +454,6 @@
       document.getElementById('payMsg').textContent = '';
     }
 
-    // ===== DOCTOR LOGIN & PAYOUT NUMBER =====
     function loginDoctor() {
       const email = document.getElementById('doctorEmail').value.trim().toLowerCase();
       const password = document.getElementById('doctorPassword').value;
@@ -410,7 +477,7 @@
           document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + doc.name;
           document.getElementById('doctorLogin').style.display = 'none';
           document.getElementById('doctorDashboard').style.display = 'block';
-          loadPayoutNumber();
+          loadDoctorSettings();
           listenBookings(doc.id);
         })
         .catch(err => {
@@ -430,32 +497,52 @@
       document.getElementById('bookingList').innerHTML = '';
     }
 
-    function loadPayoutNumber() {
+    function loadDoctorSettings() {
       if (!currentDoctor) return;
-      db.ref('doctors/' + currentDoctor.id + '/payoutNumber').once('value', snap => {
-        const num = snap.val();
-        const saved = document.getElementById('payoutSaved');
-        if (num) {
-          saved.style.display = 'block';
-          saved.textContent = 'Saved payout number: ' + num;
-          document.getElementById('doctorPayoutNumber').value = num;
+      db.ref('doctors/' + currentDoctor.id).once('value', snap => {
+        const data = snap.val() || {};
+        const savedPayout = document.getElementById('payoutSaved');
+        if (data.payoutNumber) {
+          savedPayout.style.display = 'block';
+          savedPayout.textContent = 'Saved payout number: ' + data.payoutNumber;
+          document.getElementById('doctorPayoutNumber').value = data.payoutNumber;
         } else {
-          saved.style.display = 'none';
+          savedPayout.style.display = 'none';
+        }
+
+        const savedWa = document.getElementById('waSaved');
+        if (data.whatsappNumber) {
+          savedWa.style.display = 'block';
+          savedWa.textContent = 'Saved WhatsApp number: ' + data.whatsappNumber;
+          document.getElementById('doctorWhatsAppNumber').value = data.whatsappNumber;
+        } else {
+          savedWa.style.display = 'none';
         }
       });
     }
 
     function savePayoutNumber() {
       const num = document.getElementById('doctorPayoutNumber').value.trim();
-      if (!num || num.length < 10) {
-        return alert('Enter a valid Mobile Money number');
-      }
+      if (!num || num.length < 10) return alert('Enter a valid Mobile Money number');
       db.ref('doctors/' + currentDoctor.id + '/payoutNumber').set(num)
         .then(() => {
           document.getElementById('payoutSaved').style.display = 'block';
           document.getElementById('payoutSaved').textContent = 'Saved payout number: ' + num;
         })
         .catch(err => alert('Failed to save payout number: ' + err.message));
+    }
+
+    function saveWhatsAppNumber() {
+      const num = document.getElementById('doctorWhatsAppNumber').value.trim();
+      if (!num || num.length < 10) return alert('Enter a valid WhatsApp number (e.g. 256772123456)');
+      const normalized = normalizeWhatsApp(num);
+      db.ref('doctors/' + currentDoctor.id + '/whatsappNumber').set(normalized)
+        .then(() => {
+          document.getElementById('waSaved').style.display = 'block';
+          document.getElementById('waSaved').textContent = 'Saved WhatsApp number: ' + normalized;
+          document.getElementById('doctorWhatsAppNumber').value = normalized;
+        })
+        .catch(err => alert('Failed to save WhatsApp number: ' + err.message));
     }
 
     function statusBadge(status) {
@@ -482,7 +569,7 @@
           <div class="booking-card">
             <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            <p>Paid: ${b.fee.toLocaleString()} UGX</p>
+            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
             ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
             <p>Time: ${b.time}</p>
             <a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>
@@ -493,7 +580,6 @@
       });
     }
 
-    // ===== ADMIN =====
     function loginAdmin() {
       const email = document.getElementById('adminEmail').value.trim().toLowerCase();
       const password = document.getElementById('adminPassword').value;
@@ -560,6 +646,7 @@
               if (b && b.patientName) {
                 b._path = 'bookings/' + docId + '/' + key;
                 b._payoutNumber = (docData[docId] && docData[docId].payoutNumber) || '';
+                b._whatsappNumber = (docData[docId] && docData[docId].whatsappNumber) || '';
                 all.push(b);
               }
             });
@@ -579,7 +666,11 @@
           <div>Payout Sent: ${payoutSentCount}</div>
         `;
 
-        list.innerHTML = all.map((b, idx) => `
+        list.innerHTML = all.map((b, idx) => {
+          const waUrl = b._whatsappNumber
+            ? 'https://wa.me/' + b._whatsappNumber + '?text=' + buildWhatsAppMessage(b)
+            : '#';
+          return `
           <div class="booking-card">
             <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <p>Doctor: <b>${b.doctorName}</b></p>
@@ -594,8 +685,10 @@
             <p style="margin-top:6px;">Time: ${b.time}</p>
             ${b.paymentStatus !== 'paid' ? `<button class="action-btn green" onclick="markPaid(${idx})">Mark Paid</button>` : ''}
             ${b.payoutStatus !== 'sent' ? `<button class="action-btn" onclick="markPayoutSent(${idx})">Mark Payout Sent</button>` : '<span class="status-badge status-payout">PAYOUT SENT</span>'}
+            ${b._whatsappNumber ? `<a class="action-btn whatsapp" style="text-decoration:none; display:inline-block;" href="${waUrl}" target="_blank" rel="noopener">WhatsApp Doctor</a>` : ''}
           </div>
-        `).join('');
+        `;
+        }).join('');
       }).catch(err => {
         list.innerHTML = '<div class="empty-msg">Database error: ' + err.message + '</div>';
       });
