@@ -61,6 +61,24 @@
 
     .symptom-box { background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #334155; border-radius: 4px; }
     .txn-box { background: #f0fdf4; border-left: 3px solid #16a34a; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #166534; border-radius: 4px; }
+    .payout-box { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #1e40af; border-radius: 4px; }
+
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-paid { background: #dcfce7; color: #166534; }
+    .status-payout { background: #dbeafe; color: #1e40af; }
+
+    .action-btn { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 6px; }
+    .action-btn.green { background: #16a34a; }
+    .action-btn.gray { background: #64748b; }
+
+    .payout-form { background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .payout-form input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+    .payout-form button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .payout-saved { font-size: 13px; color: #166534; font-weight: 600; margin-bottom: 8px; }
+
+    .summary-box { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; gap: 8px; font-size: 12px; font-weight: 600; }
+    .summary-box div { flex: 1; text-align: center; background: #f8fafc; border-radius: 8px; padding: 8px; }
 
     .info-section { background: #fff; border-radius: 12px; padding: 18px; margin-top: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .info-section h2 { font-size: 17px; color: #1e293b; margin-bottom: 10px; }
@@ -96,7 +114,6 @@
         <h2>Pay <span id="payFee"></span> UGX</h2>
         <p class="sub">Doctor: <b id="payDoctor"></b></p>
 
-        <!-- MANUAL MOBILE MONEY INSTRUCTIONS -->
         <div class="momo-box">
           <h3>1. Send Money via Mobile Money:</h3>
           <p><strong>MTN:</strong> <span id="mtnNumDisplay"></span> (Ask a Doctor)</p>
@@ -123,7 +140,6 @@
       <button class="book-again" onclick="resetApp()">Book Another</button>
     </div>
 
-    <!-- SEO TEXT CONTENT -->
     <div class="info-section">
       <h2>How It Works</h2>
       <ol>
@@ -166,6 +182,12 @@
     </div>
 
     <div id="doctorDashboard" style="display:none;">
+      <div class="payout-form">
+        <div id="payoutSaved" class="payout-saved" style="display:none;"></div>
+        <input id="doctorPayoutNumber" placeholder="Your MTN/Airtel payout number (e.g. 0772...)">
+        <button onclick="savePayoutNumber()">Save Payout Number</button>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <button onclick="listenBookings(currentDoctor.id)" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh</button>
         <button onclick="logoutDoctor()" style="background:#e2e8f0; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Logout</button>
@@ -174,7 +196,7 @@
     </div>
   </div>
 
-  <!-- ===== ADMIN (SITE OWNER) VIEW ===== -->
+  <!-- ===== ADMIN VIEW ===== -->
   <div id="adminView">
     <header>
       <h1>Admin / Owner Dashboard</h1>
@@ -189,6 +211,7 @@
     </div>
 
     <div id="adminDashboard" style="display:none;">
+      <div class="summary-box" id="adminSummary"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <button onclick="listenAdminBookings()" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh All</button>
         <button onclick="logoutAdmin()" style="background:#e2e8f0; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Logout</button>
@@ -197,7 +220,6 @@
     </div>
   </div>
 
-  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -259,6 +281,7 @@
         if (currentDoctor) {
           document.getElementById('doctorLogin').style.display = 'none';
           document.getElementById('doctorDashboard').style.display = 'block';
+          loadPayoutNumber();
           listenBookings(currentDoctor.id);
         } else {
           document.getElementById('doctorLogin').style.display = 'block';
@@ -331,7 +354,8 @@
         fee: selectedDoctor.fee,
         commission: Math.round(selectedDoctor.fee * COMMISSION_PERCENT / 100),
         doctorPayout: Math.round(selectedDoctor.fee * (100 - COMMISSION_PERCENT) / 100),
-        paymentStatus: 'submitted_manual',
+        paymentStatus: 'pending_verification',
+        payoutStatus: 'not_sent',
         videoUrl,
         time: new Date().toLocaleString()
       }).then(() => {
@@ -362,6 +386,7 @@
       document.getElementById('payMsg').textContent = '';
     }
 
+    // ===== DOCTOR LOGIN & PAYOUT NUMBER =====
     function loginDoctor() {
       const email = document.getElementById('doctorEmail').value.trim().toLowerCase();
       const password = document.getElementById('doctorPassword').value;
@@ -380,11 +405,12 @@
           }
 
           currentDoctor = doc;
-                  errBox.textContent = '';
+          errBox.textContent = '';
           document.getElementById('doctorPassword').value = '';
           document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + doc.name;
           document.getElementById('doctorLogin').style.display = 'none';
           document.getElementById('doctorDashboard').style.display = 'block';
+          loadPayoutNumber();
           listenBookings(doc.id);
         })
         .catch(err => {
@@ -404,6 +430,41 @@
       document.getElementById('bookingList').innerHTML = '';
     }
 
+    function loadPayoutNumber() {
+      if (!currentDoctor) return;
+      db.ref('doctors/' + currentDoctor.id + '/payoutNumber').once('value', snap => {
+        const num = snap.val();
+        const saved = document.getElementById('payoutSaved');
+        if (num) {
+          saved.style.display = 'block';
+          saved.textContent = 'Saved payout number: ' + num;
+          document.getElementById('doctorPayoutNumber').value = num;
+        } else {
+          saved.style.display = 'none';
+        }
+      });
+    }
+
+    function savePayoutNumber() {
+      const num = document.getElementById('doctorPayoutNumber').value.trim();
+      if (!num || num.length < 10) {
+        return alert('Enter a valid Mobile Money number');
+      }
+      db.ref('doctors/' + currentDoctor.id + '/payoutNumber').set(num)
+        .then(() => {
+          document.getElementById('payoutSaved').style.display = 'block';
+          document.getElementById('payoutSaved').textContent = 'Saved payout number: ' + num;
+        })
+        .catch(err => alert('Failed to save payout number: ' + err.message));
+    }
+
+    function statusBadge(status) {
+      if (status === 'paid' || status === 'confirmed') {
+        return '<span class="status-badge status-paid">PAID</span>';
+      }
+      return '<span class="status-badge status-pending">PENDING</span>';
+    }
+
     function listenBookings(doctorId) {
       const list = document.getElementById('bookingList');
       list.innerHTML = '<div class="empty-msg">Loading bookings...</div>';
@@ -419,7 +480,7 @@
 
         list.innerHTML = bookings.map(b => `
           <div class="booking-card">
-            <h3>${b.patientName} (${b.phone})</h3>
+            <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
             <p>Paid: ${b.fee.toLocaleString()} UGX</p>
             ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
@@ -432,6 +493,7 @@
       });
     }
 
+    // ===== ADMIN =====
     function loginAdmin() {
       const email = document.getElementById('adminEmail').value.trim().toLowerCase();
       const password = document.getElementById('adminPassword').value;
@@ -470,14 +532,22 @@
       document.getElementById('adminList').innerHTML = '';
     }
 
+    let adminBookingsCache = [];
+
     function listenAdminBookings() {
       const list = document.getElementById('adminList');
       list.innerHTML = '<div class="empty-msg">Loading all bookings...</div>';
 
-      db.ref('bookings').once('value', snapshot => {
-        const data = snapshot.val();
+      Promise.all([
+        db.ref('bookings').once('value'),
+        db.ref('doctors').once('value')
+      ]).then(([bookingsSnap, doctorsSnap]) => {
+        const data = bookingsSnap.val();
+        const docData = doctorsSnap.val() || {};
+
         if (!data) {
           list.innerHTML = '<div class="empty-msg">No bookings in database yet.</div>';
+          document.getElementById('adminSummary').innerHTML = '';
           return;
         }
 
@@ -485,19 +555,36 @@
         Object.keys(data).forEach(docId => {
           const group = data[docId];
           if (group && typeof group === 'object') {
-            Object.values(group).forEach(b => {
-              if (b && b.patientName) all.push(b);
+            Object.keys(group).forEach(key => {
+              const b = group[key];
+              if (b && b.patientName) {
+                b._path = 'bookings/' + docId + '/' + key;
+                b._payoutNumber = (docData[docId] && docData[docId].payoutNumber) || '';
+                all.push(b);
+              }
             });
           }
         });
 
         all.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+        adminBookingsCache = all;
 
-        list.innerHTML = all.map(b => `
+        const pendingCount = all.filter(b => b.paymentStatus !== 'paid').length;
+        const paidCount = all.filter(b => b.paymentStatus === 'paid').length;
+        const payoutSentCount = all.filter(b => b.payoutStatus === 'sent').length;
+
+        document.getElementById('adminSummary').innerHTML = `
+          <div>Pending: ${pendingCount}</div>
+          <div>Paid: ${paidCount}</div>
+          <div>Payout Sent: ${payoutSentCount}</div>
+        `;
+
+        list.innerHTML = all.map((b, idx) => `
           <div class="booking-card">
-            <h3>${b.patientName} (${b.phone})</h3>
+            <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <p>Doctor: <b>${b.doctorName}</b></p>
             <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
+            ${b._payoutNumber ? `<div class="payout-box"><b>Doctor Payout Number:</b> ${b._payoutNumber}</div>` : '<div class="payout-box">Doctor payout number not set</div>'}
             ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
             <div class="commission-box">
               <div>Total Paid:<br>${b.fee.toLocaleString()} UGX</div>
@@ -505,11 +592,25 @@
               <div style="color:#2563eb;">Doctor Payout:<br>${(b.doctorPayout || 0).toLocaleString()} UGX</div>
             </div>
             <p style="margin-top:6px;">Time: ${b.time}</p>
+            ${b.paymentStatus !== 'paid' ? `<button class="action-btn green" onclick="markPaid(${idx})">Mark Paid</button>` : ''}
+            ${b.payoutStatus !== 'sent' ? `<button class="action-btn" onclick="markPayoutSent(${idx})">Mark Payout Sent</button>` : '<span class="status-badge status-payout">PAYOUT SENT</span>'}
           </div>
         `).join('');
       }).catch(err => {
         list.innerHTML = '<div class="empty-msg">Database error: ' + err.message + '</div>';
       });
+    }
+
+    function markPaid(idx) {
+      const b = adminBookingsCache[idx];
+      if (!b || !b._path) return;
+      db.ref(b._path).update({ paymentStatus: 'paid' }).then(() => listenAdminBookings());
+    }
+
+    function markPayoutSent(idx) {
+      const b = adminBookingsCache[idx];
+      if (!b || !b._path) return;
+      db.ref(b._path).update({ payoutStatus: 'sent' }).then(() => listenAdminBookings());
     }
 
     initPaymentNumbers();
