@@ -380,4 +380,140 @@
           }
 
           currentDoctor = doc;
-          errBox.textCont
+                  errBox.textContent = '';
+          document.getElementById('doctorPassword').value = '';
+          document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + doc.name;
+          document.getElementById('doctorLogin').style.display = 'none';
+          document.getElementById('doctorDashboard').style.display = 'block';
+          listenBookings(doc.id);
+        })
+        .catch(err => {
+          errBox.textContent = 'Login failed: ' + err.message;
+        });
+    }
+
+    function logoutDoctor() {
+      auth.signOut();
+      currentDoctor = null;
+      document.getElementById('doctorSubtitle').textContent = 'Secure login with your doctor email';
+      document.getElementById('doctorDashboard').style.display = 'none';
+      document.getElementById('doctorLogin').style.display = 'block';
+      document.getElementById('doctorEmail').value = '';
+      document.getElementById('doctorPassword').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('bookingList').innerHTML = '';
+    }
+
+    function listenBookings(doctorId) {
+      const list = document.getElementById('bookingList');
+      list.innerHTML = '<div class="empty-msg">Loading bookings...</div>';
+
+      db.ref('bookings/' + doctorId).once('value', snapshot => {
+        const data = snapshot.val();
+        if (!data) {
+          list.innerHTML = '<div class="empty-msg">No bookings yet for ' + currentDoctor.name + '.</div>';
+          return;
+        }
+
+        const bookings = Object.values(data).reverse();
+
+        list.innerHTML = bookings.map(b => `
+          <div class="booking-card">
+            <h3>${b.patientName} (${b.phone})</h3>
+            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
+            <p>Paid: ${b.fee.toLocaleString()} UGX</p>
+            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
+            <p>Time: ${b.time}</p>
+            <a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>
+          </div>
+        `).join('');
+      }).catch(err => {
+        list.innerHTML = '<div class="empty-msg">Database read error: ' + err.message + '</div>';
+      });
+    }
+
+    function loginAdmin() {
+      const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+      const password = document.getElementById('adminPassword').value;
+      const errBox = document.getElementById('adminLoginError');
+      errBox.textContent = 'Logging in...';
+
+      if (email !== ADMIN_EMAIL.toLowerCase()) {
+        errBox.textContent = 'Only the site owner email can access Admin.';
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(cred => {
+          adminUser = cred.user;
+          errBox.textContent = '';
+          document.getElementById('adminPassword').value = '';
+          document.getElementById('adminSubtitle').textContent = 'Logged in as Owner (' + email + ')';
+          document.getElementById('adminLogin').style.display = 'none';
+          document.getElementById('adminDashboard').style.display = 'block';
+          listenAdminBookings();
+        })
+        .catch(err => {
+          errBox.textContent = 'Login failed: ' + err.message;
+        });
+    }
+
+    function logoutAdmin() {
+      auth.signOut();
+      adminUser = null;
+      document.getElementById('adminSubtitle').textContent = 'Login with owner email to see all payments & commissions';
+      document.getElementById('adminDashboard').style.display = 'none';
+      document.getElementById('adminLogin').style.display = 'block';
+      document.getElementById('adminEmail').value = '';
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('adminLoginError').textContent = '';
+      document.getElementById('adminList').innerHTML = '';
+    }
+
+    function listenAdminBookings() {
+      const list = document.getElementById('adminList');
+      list.innerHTML = '<div class="empty-msg">Loading all bookings...</div>';
+
+      db.ref('bookings').once('value', snapshot => {
+        const data = snapshot.val();
+        if (!data) {
+          list.innerHTML = '<div class="empty-msg">No bookings in database yet.</div>';
+          return;
+        }
+
+        let all = [];
+        Object.keys(data).forEach(docId => {
+          const group = data[docId];
+          if (group && typeof group === 'object') {
+            Object.values(group).forEach(b => {
+              if (b && b.patientName) all.push(b);
+            });
+          }
+        });
+
+        all.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+
+        list.innerHTML = all.map(b => `
+          <div class="booking-card">
+            <h3>${b.patientName} (${b.phone})</h3>
+            <p>Doctor: <b>${b.doctorName}</b></p>
+            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
+            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
+            <div class="commission-box">
+              <div>Total Paid:<br>${b.fee.toLocaleString()} UGX</div>
+              <div style="color:#16a34a;">Owner (${COMMISSION_PERCENT}%):<br>${(b.commission || 0).toLocaleString()} UGX</div>
+              <div style="color:#2563eb;">Doctor Payout:<br>${(b.doctorPayout || 0).toLocaleString()} UGX</div>
+            </div>
+            <p style="margin-top:6px;">Time: ${b.time}</p>
+          </div>
+        `).join('');
+      }).catch(err => {
+        list.innerHTML = '<div class="empty-msg">Database error: ' + err.message + '</div>';
+      });
+    }
+
+    initPaymentNumbers();
+    renderDoctors();
+  </script>
+</body>
+</html>
