@@ -18,6 +18,12 @@
     header h1 { font-size: 22px; color: #2563eb; }
     header p { font-size: 13px; color: #64748b; margin-top: 4px; }
 
+    .find-box { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .find-box h2 { font-size: 16px; margin-bottom: 10px; }
+    .find-box input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; }
+    .find-box button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    #findResult { margin-top: 12px; }
+
     .doctor-card, .booking-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .doctor-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .doctor-card .info h3, .booking-card h3 { font-size: 16px; }
@@ -54,6 +60,8 @@
     .success .join-btn, .booking-card a { display: inline-block; background: #2563eb; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
     .booking-card a { background: #16a34a; padding: 8px 14px; font-size: 13px; margin-top: 8px; }
     .success .book-again { border: 1px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 12px; font-weight: 600; margin-top: 12px; }
+
+    .locked-box { background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 8px; display: inline-block; }
 
     #doctorView, #adminView { display: none; }
     .empty-msg { text-align: center; color: #64748b; padding: 30px 10px; background: #fff; border-radius: 12px; font-size: 14px; }
@@ -113,6 +121,14 @@
       <h1>Ask a Doctor</h1>
       <p>Choose a doctor · Send Mobile Money · Enter Transaction ID</p>
     </header>
+
+    <div class="find-box">
+      <h2>Find My Booking</h2>
+      <input id="findPhone" placeholder="Enter your phone number (e.g. 0772123456)" type="tel">
+      <button onclick="findMyBooking()">Find My Booking</button>
+      <div id="findResult"></div>
+    </div>
+
     <div id="doctorList"></div>
 
     <div class="modal-bg" id="payModal">
@@ -326,7 +342,7 @@
       if (view === 'admin') {
         if (adminUser) {
           document.getElementById('adminLogin').style.display = 'none';
-          document.getElementById('adminDashboard').style.display = 'block';
+  document.getElementById('adminDashboard').style.display = 'block';
           listenAdminBookings();
         } else {
           document.getElementById('adminLogin').style.display = 'block';
@@ -367,6 +383,10 @@
       return clean;
     }
 
+    function normalizePhone(phone) {
+      return (phone || '').replace(/\D/g, '');
+    }
+
     function submitManualPayment() {
       const name = document.getElementById('patientName').value.trim();
       const phone = document.getElementById('phone').value.trim();
@@ -388,7 +408,7 @@
         doctorId: selectedDoctor.id,
         doctorName: selectedDoctor.name,
         patientName: name,
-        phone,
+        phone: normalizePhone(phone),
         txnId,
         symptoms: symptoms || 'Not provided',
         fee: selectedDoctor.fee,
@@ -400,19 +420,18 @@
         time: new Date().toLocaleString()
       };
 
-  db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
-  // Try to get WhatsApp number, but don't fail booking if blocked
-  return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value')
-    .then(snap => ({ ok: true, num: snap.val() }))
-    .catch(() => ({ ok: false, num: null }));
-}).then(result => {
-  const waNum = result.ok ? normalizeWhatsApp(result.num) : '';
-  closeModal();
-  showSuccess(bookingData, videoUrl, waNum);
-}).catch(err => {
-  payMsg.style.color = '#dc2626';
-  payMsg.textContent = 'Failed to save booking: ' + err.message;
-});
+      db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
+        return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value')
+          .then(snap => ({ ok: true, num: snap.val() }))
+          .catch(() => ({ ok: false, num: null }));
+      }).then(result => {
+        const waNum = result.ok ? normalizeWhatsApp(result.num) : '';
+        closeModal();
+        showSuccess(bookingData, videoUrl, waNum);
+      }).catch(err => {
+        payMsg.style.color = '#dc2626';
+        payMsg.textContent = 'Failed to save booking: ' + err.message;
+      });
     }
 
     function buildWhatsAppMessage(b) {
@@ -454,6 +473,70 @@
       document.getElementById('txnId').value = '';
       document.getElementById('symptoms').value = '';
       document.getElementById('payMsg').textContent = '';
+    }
+
+    // ===== PATIENT: FIND MY BOOKING =====
+    function findMyBooking() {
+      const raw = document.getElementById('findPhone').value.trim();
+      const phone = normalizePhone(raw);
+      const result = document.getElementById('findResult');
+
+      if (!phone || phone.length < 9) {
+        result.innerHTML = '<div class="empty-msg">Enter a valid phone number.</div>';
+        return;
+      }
+
+      result.innerHTML = '<div class="empty-msg">Searching...</div>';
+
+      db.ref('bookings').once('value').then(snapshot => {
+        const data = snapshot.val();
+        if (!data) {
+          result.innerHTML = '<div class="empty-msg">No bookings found.</div>';
+          return;
+        }
+
+        let matches = [];
+        Object.keys(data).forEach(docId => {
+          const group = data[docId];
+          if (group && typeof group === 'object') {
+            Object.values(group).forEach(b => {
+              if (b && b.phone && normalizePhone(b.phone).endsWith(phone.slice(-9))) {
+                matches.push(b);
+              }
+            });
+          }
+        });
+
+        if (matches.length === 0) {
+          result.innerHTML = '<div class="empty-msg">No bookings found for this number.</div>';
+          return;
+        }
+
+        matches.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+
+        result.innerHTML = matches.map(b => {
+          const paid = b.paymentStatus === 'paid';
+          const badge = paid
+            ? '<span class="status-badge status-paid">PAID</span>'
+            : '<span class="status-badge status-pending">PENDING</span>';
+          const action = paid
+            ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`
+            : `<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>`;
+          return `
+            <div class="booking-card">
+              <h3>${b.patientName} ${badge}</h3>
+              <p>Doctor: <b>${b.doctorName}</b></p>
+              <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
+              <p>Fee: ${b.fee.toLocaleString()} UGX</p>
+              ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
+              <p>Time: ${b.time}</p>
+              ${action}
+            </div>
+          `;
+        }).join('');
+      }).catch(err => {
+        result.innerHTML = '<div class="empty-msg">Search error: ' + err.message + '</div>';
+      });
     }
 
     function loginDoctor() {
@@ -567,16 +650,22 @@
 
         const bookings = Object.values(data).reverse();
 
-        list.innerHTML = bookings.map(b => `
+        list.innerHTML = bookings.map(b => {
+          const paid = b.paymentStatus === 'paid';
+          const action = paid
+            ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>`
+            : `<div class="locked-box">🔒 Video room locked until Admin confirms payment (PAID).</div>`;
+          return `
           <div class="booking-card">
             <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
             <p>Fee: ${b.fee.toLocaleString()} UGX</p>
             ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
             <p>Time: ${b.time}</p>
-            <a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>
+            ${action}
           </div>
-        `).join('');
+        `;
+        }).join('');
       }).catch(err => {
         list.innerHTML = '<div class="empty-msg">Database read error: ' + err.message + '</div>';
       });
