@@ -61,6 +61,8 @@
     .booking-card a { background: #16a34a; padding: 8px 14px; font-size: 13px; margin-top: 8px; }
     .success .book-again { border: 1px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 12px; font-weight: 600; margin-top: 12px; }
 
+    .booking-code-big { font-size: 32px; font-weight: 800; color: #1e40af; letter-spacing: 6px; margin: 10px 0; background: #eff6ff; padding: 12px; border-radius: 10px; border: 2px dashed #3b82f6; }
+
     .locked-box { background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 8px; display: inline-block; }
 
     #doctorView, #adminView { display: none; }
@@ -124,7 +126,8 @@
 
     <div class="find-box">
       <h2>Find My Booking</h2>
-      <input id="findPhone" placeholder="Enter your phone number (e.g. 0772123456)" type="tel">
+      <input id="findPhone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
+      <input id="findCode" placeholder="4-digit booking code" maxlength="4" inputmode="numeric">
       <button onclick="findMyBooking()">Find My Booking</button>
       <div id="findResult"></div>
     </div>
@@ -171,6 +174,8 @@
     <div class="success" id="successBox">
       <div class="check">✓</div>
       <h2>Booking Submitted</h2>
+      <p>Save your <b>4-digit booking code</b> — you need it with your phone number to find your booking later:</p>
+      <div class="booking-code-big" id="successCode">----</div>
       <p><span id="successDoctor"></span> will verify your payment shortly and join you in the video room.</p>
       <a id="consultLink" class="join-btn" href="#" target="_blank" rel="noopener">Join Video Consultation</a>
       <br>
@@ -330,7 +335,7 @@
       if (view === 'doctor') {
         if (currentDoctor) {
           document.getElementById('doctorLogin').style.display = 'none';
-          document.getElementById('doctorDashboard').style.display = 'block';
+  document.getElementById('doctorDashboard').style.display = 'block';
           loadDoctorSettings();
           listenBookings(currentDoctor.id);
         } else {
@@ -342,7 +347,7 @@
       if (view === 'admin') {
         if (adminUser) {
           document.getElementById('adminLogin').style.display = 'none';
-  document.getElementById('adminDashboard').style.display = 'block';
+          document.getElementById('adminDashboard').style.display = 'block';
           listenAdminBookings();
         } else {
           document.getElementById('adminLogin').style.display = 'block';
@@ -387,6 +392,10 @@
       return (phone || '').replace(/\D/g, '');
     }
 
+    function generateBookingCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
     function submitManualPayment() {
       const name = document.getElementById('patientName').value.trim();
       const phone = document.getElementById('phone').value.trim();
@@ -404,6 +413,10 @@
       const roomName = 'AskDoctor-' + Math.random().toString(36).slice(2, 8);
       const videoUrl = 'https://meet.jit.si/' + roomName + '#' + encodeURIComponent(name);
 
+      const bookingCode = generateBookingCode();
+      const phoneLast9 = normalizePhone(phone).slice(-9);
+      const lookupKey = phoneLast9 + '_' + bookingCode;
+
       const bookingData = {
         doctorId: selectedDoctor.id,
         doctorName: selectedDoctor.name,
@@ -416,11 +429,27 @@
         doctorPayout: Math.round(selectedDoctor.fee * (100 - COMMISSION_PERCENT) / 100),
         paymentStatus: 'pending_verification',
         payoutStatus: 'not_sent',
+        bookingCode,
         videoUrl,
         time: new Date().toLocaleString()
       };
 
       db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
+        // Public lookup entry keyed by phone last 9 + 4-digit code
+        return db.ref('publicLookup/' + lookupKey).set({
+          doctorId: selectedDoctor.id,
+          doctorName: selectedDoctor.name,
+          patientName: name,
+          phone: phoneLast9,
+          txnId,
+          fee: selectedDoctor.fee,
+          symptoms: symptoms || 'Not provided',
+          paymentStatus: 'pending_verification',
+          bookingCode,
+          videoUrl,
+          time: new Date().toLocaleString()
+        });
+      }).then(() => {
         return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value')
           .then(snap => ({ ok: true, num: snap.val() }))
           .catch(() => ({ ok: false, num: null }));
@@ -442,12 +471,15 @@
         `Txn ID: ${b.txnId}\n` +
         `Fee: ${b.fee.toLocaleString()} UGX\n` +
         `Symptoms: ${b.symptoms}\n` +
+        `Booking Code: ${b.bookingCode}\n` +
         `Video room: ${b.videoUrl}`
       );
     }
 
     function showSuccess(bookingData, videoUrl, waNum) {
       document.getElementById('successDoctor').textContent = selectedDoctor.name;
+      document.getElementById('successCode').textContent = bookingData.bookingCode;
+
       const link = document.getElementById('consultLink');
       link.href = videoUrl;
       link.textContent = 'Join Video Consultation';
@@ -475,65 +507,53 @@
       document.getElementById('payMsg').textContent = '';
     }
 
-    // ===== PATIENT: FIND MY BOOKING =====
+    // ===== PATIENT: FIND MY BOOKING (phone + 4-digit code) =====
     function findMyBooking() {
-      const raw = document.getElementById('findPhone').value.trim();
-      const phone = normalizePhone(raw);
+      const phoneRaw = document.getElementById('findPhone').value.trim();
+      const codeRaw = document.getElementById('findCode').value.trim();
+      const phone = normalizePhone(phoneRaw);
+      const last9 = phone.slice(-9);
       const result = document.getElementById('findResult');
 
-      if (!phone || phone.length < 9) {
+      if (!last9 || last9.length < 9) {
         result.innerHTML = '<div class="empty-msg">Enter a valid phone number.</div>';
+        return;
+      }
+      if (!/^\d{4}$/.test(codeRaw)) {
+        result.innerHTML = '<div class="empty-msg">Enter your 4-digit booking code.</div>';
         return;
       }
 
       result.innerHTML = '<div class="empty-msg">Searching...</div>';
 
-      db.ref('bookings').once('value').then(snapshot => {
-        const data = snapshot.val();
-        if (!data) {
-          result.innerHTML = '<div class="empty-msg">No bookings found.</div>';
+      const lookupKey = last9 + '_' + codeRaw;
+
+      db.ref('publicLookup/' + lookupKey).once('value').then(snapshot => {
+        const b = snapshot.val();
+        if (!b) {
+          result.innerHTML = '<div class="empty-msg">No booking found. Check your phone number and 4-digit code.</div>';
           return;
         }
 
-        let matches = [];
-        Object.keys(data).forEach(docId => {
-          const group = data[docId];
-          if (group && typeof group === 'object') {
-            Object.values(group).forEach(b => {
-              if (b && b.phone && normalizePhone(b.phone).endsWith(phone.slice(-9))) {
-                matches.push(b);
-              }
-            });
-          }
-        });
+        const paid = b.paymentStatus === 'paid';
+        const badge = paid
+          ? '<span class="status-badge status-paid">PAID</span>'
+          : '<span class="status-badge status-pending">PENDING</span>';
+        const action = paid
+          ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`
+          : `<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>`;
 
-        if (matches.length === 0) {
-          result.innerHTML = '<div class="empty-msg">No bookings found for this number.</div>';
-          return;
-        }
-
-        matches.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
-
-        result.innerHTML = matches.map(b => {
-          const paid = b.paymentStatus === 'paid';
-          const badge = paid
-            ? '<span class="status-badge status-paid">PAID</span>'
-            : '<span class="status-badge status-pending">PENDING</span>';
-          const action = paid
-            ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`
-            : `<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>`;
-          return `
-            <div class="booking-card">
-              <h3>${b.patientName} ${badge}</h3>
-              <p>Doctor: <b>${b.doctorName}</b></p>
-              <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-              <p>Fee: ${b.fee.toLocaleString()} UGX</p>
-              ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-              <p>Time: ${b.time}</p>
-              ${action}
-            </div>
-          `;
-        }).join('');
+        result.innerHTML = `
+          <div class="booking-card">
+            <h3>${b.patientName} ${badge}</h3>
+            <p>Doctor: <b>${b.doctorName}</b></p>
+            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
+            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
+            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
+            <p>Time: ${b.time}</p>
+            ${action}
+          </div>
+        `;
       }).catch(err => {
         result.innerHTML = '<div class="empty-msg">Search error: ' + err.message + '</div>';
       });
@@ -765,6 +785,7 @@
           <div class="booking-card">
             <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
             <p>Doctor: <b>${b.doctorName}</b></p>
+            <p>Booking Code: <b>${b.bookingCode || 'N/A'}</b></p>
             <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
             ${b._payoutNumber ? `<div class="payout-box"><b>Doctor Payout Number:</b> ${b._payoutNumber}</div>` : '<div class="payout-box">Doctor payout number not set</div>'}
             ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
@@ -779,7 +800,7 @@
             ${b._whatsappNumber ? `<a class="action-btn whatsapp" style="text-decoration:none; display:inline-block;" href="${waUrl}" target="_blank" rel="noopener">WhatsApp Doctor</a>` : ''}
           </div>
         `;
-        }).join('');
+          }).join('');
       }).catch(err => {
         list.innerHTML = '<div class="empty-msg">Database error: ' + err.message + '</div>';
       });
@@ -788,7 +809,12 @@
     function markPaid(idx) {
       const b = adminBookingsCache[idx];
       if (!b || !b._path) return;
-      db.ref(b._path).update({ paymentStatus: 'paid' }).then(() => listenAdminBookings());
+      const phoneLast9 = normalizePhone(b.phone).slice(-9);
+      const lookupKey = phoneLast9 + '_' + (b.bookingCode || '');
+      Promise.all([
+        db.ref(b._path).update({ paymentStatus: 'paid' }),
+        db.ref('publicLookup/' + lookupKey).update({ paymentStatus: 'paid' })
+      ]).then(() => listenAdminBookings());
     }
 
     function markPayoutSent(idx) {
