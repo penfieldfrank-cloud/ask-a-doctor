@@ -400,17 +400,19 @@
         time: new Date().toLocaleString()
       };
 
-      db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
-        // Also fetch the doctor's WhatsApp number to build the hidden WA link
-        return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value');
-      }).then(waSnap => {
-        const waNum = normalizeWhatsApp(waSnap.val());
-        closeModal();
-        showSuccess(bookingData, videoUrl, waNum);
-      }).catch(err => {
-        payMsg.style.color = '#dc2626';
-        payMsg.textContent = 'Failed to save booking: ' + err.message;
-      });
+  db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
+  // Try to get WhatsApp number, but don't fail booking if blocked
+  return db.ref('doctors/' + selectedDoctor.id + '/whatsappNumber').once('value')
+    .then(snap => ({ ok: true, num: snap.val() }))
+    .catch(() => ({ ok: false, num: null }));
+}).then(result => {
+  const waNum = result.ok ? normalizeWhatsApp(result.num) : '';
+  closeModal();
+  showSuccess(bookingData, videoUrl, waNum);
+}).catch(err => {
+  payMsg.style.color = '#dc2626';
+  payMsg.textContent = 'Failed to save booking: ' + err.message;
+});
     }
 
     function buildWhatsAppMessage(b) {
