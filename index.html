@@ -257,6 +257,12 @@
 
     <div id="adminDashboard" style="display:none;">
       <div class="payout-form">
+        <h3 style="margin-bottom:8px; font-size:15px;">Make Me Admin (one-time setup)</h3>
+        <button onclick="makeMeAdmin()" style="background:#16a34a;">Make me Admin</button>
+        <p id="makeAdminMsg" style="font-size:13px; margin-top:6px;"></p>
+      </div>
+
+      <div class="payout-form">
         <h3 style="margin-bottom:8px; font-size:15px;">Add New Doctor</h3>
         <input id="newDocName" placeholder="Full name (e.g. Dr. John Doe)">
         <input id="newDocSpecialty" placeholder="Specialty (e.g. General Medicine)">
@@ -331,7 +337,7 @@
     function loadDoctorsFromFirebase() {
       db.ref('doctors').once('value').then(snap => {
         const data = snap.val() || {};
-        doctors = Object.keys(data)
+    doctors = Object.keys(data)
           .filter(id => data[id] && data[id].active !== false)
           .map(id => ({
             id,
@@ -341,7 +347,7 @@
             fee: Number(data[id].fee || 0)
           }));
         renderDoctors();
-   }).catch(err => {
+      }).catch(err => {
         document.getElementById('doctorList').innerHTML =
           '<div class="empty-msg">Failed to load doctors: ' + err.message + '</div>';
       });
@@ -752,6 +758,20 @@
       document.getElementById('adminLoginError').textContent = '';
       document.getElementById('adminList').innerHTML = '';
       document.getElementById('doctorAdminList').innerHTML = '';
+    }
+
+    function makeMeAdmin() {
+      if (!adminUser) return alert('Login first with owner email.');
+      const uid = adminUser.uid;
+      db.ref('admins/' + uid).set(true)
+        .then(() => {
+          document.getElementById('makeAdminMsg').style.color = '#16a34a';
+          document.getElementById('makeAdminMsg').textContent = 'Admin UID saved: ' + uid;
+        })
+        .catch(err => {
+          document.getElementById('makeAdminMsg').style.color = '#dc2626';
+          document.getElementById('makeAdminMsg').textContent = 'Failed: ' + err.message;
+        });
     }
 
     function loadAdminDoctors() {
