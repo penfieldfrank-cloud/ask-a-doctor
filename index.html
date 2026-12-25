@@ -392,6 +392,19 @@ function normalizeWhatsApp(num){let clean=(num||'').replace(/\D/g,'');if(clean.s
 function normalizePhone(phone){return(phone||'').replace(/\D/g,'')}
 function generateBookingCode(){return String(Math.floor(1000+Math.random()*9000))}
 
+/* FIX: This function was missing and caused:
+   "Database error: buildWhatsAppMessage is not defined" */
+function buildWhatsAppMessage(b){
+const patient=(b&&b.patientName)||'Patient';
+const doctor=(b&&b.doctorName)||'Doctor';
+const code=(b&&b.bookingCode)||'N/A';
+const fee=Number((b&&b.fee)||0).toLocaleString();
+const phone=(b&&b.phone)||'';
+const time=(b&&b.time)||'';
+const text=`Hello ${doctor}, booking #${code} from ${patient} (${phone}) for ${fee} UGX${time?' at '+time:''}. Please check your dashboard.`;
+return encodeURIComponent(text)
+  }
+
 function submitManualPayment(){
 const name=document.getElementById('patientName').value.trim();
 const phone=document.getElementById('phone').value.trim();
@@ -717,9 +730,6 @@ loadAdminMedicines()
 }).catch(err=>alert('Failed to add product: '+err.message))
 }
 function toggleMedicineActive(id,active){
-db.ref('medicines/'+id).update({active}).then(()=>loadAdminMedicines()).catch(err=>alert('Failed: '+err.message))
-  }
-  function toggleMedicineActive(id,active){
 db.ref('medicines/'+id).update({active}).then(()=>loadAdminMedicines()).catch(err=>alert('Failed: '+err.message))
 }
 function deleteMedicine(id){
