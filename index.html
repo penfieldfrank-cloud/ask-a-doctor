@@ -1,1837 +1,879 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ask a Doctor Uganda — Online Medical Consultation & Pharmacy</title>
-  <meta name="description" content="Ask a Doctor Uganda. Consult licensed doctors online via video call and order medicines & supplements. Pay with MTN or Airtel Mobile Money in UGX.">
-  <meta name="robots" content="index, follow">
-  <meta name="google-site-verification" content="LSzfbcHDPQh45ggbBVxdjQW9gl-2Xmn2Zky4xKZe7V8" />
-  <meta name="google-site-verification" content="zZyRsJDvlRUGZikE6pW_jLQVZqPxGa7MhFXnwx232Gw" />
-  <link rel="canonical" href="https://penfieldfrank-cloud.github.io/ask-a-doctor/" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, system-ui, sans-serif; background: #f0f4f8; color: #1a202c; padding: 16px; padding-bottom: 60px; }
-    .top-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .top-bar button { padding: 8px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .top-bar button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    header { text-align: center; margin-bottom: 20px; }
-    header h1 { font-size: 22px; color: #2563eb; }
-    header p { font-size: 13px; color: #64748b; margin-top: 4px; }
-
-    .find-box { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .find-box h2 { font-size: 16px; margin-bottom: 10px; }
-    .find-box input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; }
-    .find-box button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    #findResult { margin-top: 12px; }
-
-    .search-box { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .search-box input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-
-    .doctor-card, .booking-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .doctor-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .doctor-card .info h3, .booking-card h3 { font-size: 16px; }
-    .doctor-card .info p, .booking-card p { font-size: 13px; color: #64748b; margin-top: 2px; }
-    .doctor-card .info .fee { color: #2563eb; font-weight: 600; margin-top: 6px; }
-    .doctor-card button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .doctor-card img { flex-shrink: 0; }
-
-    .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-    .modal-bg.show { display: flex; }
-    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; }
-    .modal h2 { font-size: 18px; margin-bottom: 4px; }
-    .modal .sub { color: #64748b; font-size: 13px; margin-bottom: 12px; }
-    .modal input, .modal textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; font-family: inherit; }
-    .modal textarea { resize: vertical; min-height: 60px; }
-
-    .momo-box { background: #fefce8; border: 1px solid #fde047; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 14px; }
-    .momo-box h3 { font-size: 15px; color: #854d0e; margin-bottom: 8px; }
-    .momo-box p { margin-bottom: 6px; color: #713f12; }
-    .momo-box strong { color: #000; font-size: 16px; }
-
-    .amount-big { font-size: 22px; font-weight: 800; color: #b45309; margin: 6px 0; }
-    .copy-btn { background: #facc15; color: #713f12; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px; }
-    .momo-steps { background: #fff; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; color: #334155; line-height: 1.5; }
-    .momo-steps ol { padding-left: 18px; }
-
-    .modal .pay-btn { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; }
-    .modal .cancel, .success .book-again { width: 100%; background: transparent; border: none; color: #64748b; padding: 10px; font-size: 14px; cursor: pointer; }
-
-    .success { display: none; background: #fff; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .success.show { display: block; }
-    .success .check { width: 60px; height: 60px; background: #16a34a; color: #fff; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
-    .success h2 { font-size: 18px; margin-bottom: 8px; }
-    .success p { font-size: 14px; color: #64748b; margin-bottom: 16px; }
-    .success .join-btn, .booking-card a { display: inline-block; background: #2563eb; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
-    .booking-card a { background: #16a34a; padding: 8px 14px; font-size: 13px; margin-top: 8px; }
-    .success .book-again { border: 1px solid #cbd5e1; color: #475569; border-radius: 8px; padding: 12px; font-weight: 600; margin-top: 12px; }
-
-    .booking-code-big { font-size: 32px; font-weight: 800; color: #1e40af; letter-spacing: 6px; margin: 10px 0; background: #eff6ff; padding: 12px; border-radius: 10px; border: 2px dashed #3b82f6; }
-    .notify-note { font-size: 13px; color: #475569; background: #f8fafc; border-radius: 8px; padding: 10px; margin-top: 10px; }
-
-    .locked-box { background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 8px; display: inline-block; }
-
-    #doctorView, #adminView { display: none; }
-    .empty-msg { text-align: center; color: #64748b; padding: 30px 10px; background: #fff; border-radius: 12px; font-size: 14px; }
-
-    .login-box { background: #fff; border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
-    .login-box input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; }
-    .login-box button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .login-box p { font-size: 13px; color: #64748b; margin-bottom: 12px; }
-    #loginError, #adminLoginError { color: #dc2626; font-size: 13px; margin-top: 8px; }
-
-    .symptom-box { background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #334155; border-radius: 4px; }
-    .txn-box { background: #f0fdf4; border-left: 3px solid #16a34a; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #166534; border-radius: 4px; }
-    .payout-box { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 8px 10px; margin: 8px 0; font-size: 13px; color: #1e40af; border-radius: 4px; }
-
-    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; }
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-paid { background: #dcfce7; color: #166534; }
-    .status-payout { background: #dbeafe; color: #1e40af; }
-    .status-inactive { background: #fee2e2; color: #991b1b; }
-
-    .action-btn { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 6px; }
-    .action-btn.green { background: #16a34a; }
-    .action-btn.whatsapp { background: #25d366; }
-    .action-btn.gray { background: #64748b; }
-    .action-btn.red {
-      background: #ffffff;
-      color: #dc2626;
-      border: 1px solid #dc2626;
-    }
-    .action-btn.red:active { background: #fee2e2; }
-
-    .payout-form { background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
-    .payout-form input, .payout-form select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
-    .payout-form button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .payout-saved { font-size: 13px; color: #166534; font-weight: 600; margin-bottom: 8px; }
-
-    .summary-box { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; gap: 8px; font-size: 12px; font-weight: 600; }
-    .summary-box div { flex: 1; text-align: center; background: #f8fafc; border-radius: 8px; padding: 8px; }
-
-    .info-section { background: #fff; border-radius: 12px; padding: 18px; margin-top: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .info-section h2 { font-size: 17px; color: #1e293b; margin-bottom: 10px; }
-    .info-section p, .info-section li { font-size: 14px; color: #475569; line-height: 1.55; }
-    .info-section ol, .info-section ul { padding-left: 20px; margin-top: 8px; }
-    .info-section li { margin-bottom: 6px; }
-    .faq-item { margin-top: 10px; }
-    .faq-item h3 { font-size: 14px; color: #1e293b; margin-bottom: 4px; }
-    .faq-item p { font-size: 13px; color: #64748b; }
-
-    .commission-box { display: flex; gap: 10px; margin-top: 8px; }
-    .commission-box div { flex: 1; background: #f8fafc; padding: 8px; border-radius: 6px; font-size: 12px; text-align: center; font-weight: 600; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask a Doctor Uganda — Online Medical Consultation & Pharmacy</title>
+<meta name="description" content="Ask a Doctor Uganda. Consult licensed doctors online via video call and order medicines & supplements. Pay with MTN or Airtel Mobile Money in UGX.">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="LSzfbcHDPQh45ggbBVxdjQW9gl-2Xmn2Zky4xKZe7V8" />
+<meta name="google-site-verification" content="zZyRsJDvlRUGZikE6pW_jLQVZqPxGa7MhFXnwx232Gw" />
+<link rel="canonical" href="https://penfieldfrank-cloud.github.io/ask-a-doctor/" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#f0f4f8;color:#1a202c;padding:16px;padding-bottom:60px}
+.top-bar{display:flex;justify-content:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.top-bar button{padding:8px 14px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.top-bar button.active{background:#2563eb;color:#fff;border-color:#2563eb}
+header{text-align:center;margin-bottom:20px}
+header h1{font-size:22px;color:#2563eb}
+header p{font-size:13px;color:#64748b;margin-top:4px}
+.find-box,.search-box{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.find-box h2{font-size:16px;margin-bottom:10px}
+.find-box input,.search-box input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:10px}
+.search-box{padding:12px;margin-bottom:12px}
+.search-box input{margin-bottom:0}
+.find-box button{width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+#findResult{margin-top:12px}
+.doctor-card,.booking-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.doctor-card{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.doctor-card .info h3,.booking-card h3{font-size:16px}
+.doctor-card .info p,.booking-card p{font-size:13px;color:#64748b;margin-top:2px}
+.doctor-card .info .fee{color:#2563eb;font-weight:600;margin-top:6px}
+.doctor-card button{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.doctor-card img{flex-shrink:0}
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto}
+.modal h2{font-size:18px;margin-bottom:4px}
+.modal .sub{color:#64748b;font-size:13px;margin-bottom:12px}
+.modal input,.modal textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:10px;font-family:inherit}
+.modal textarea{resize:vertical;min-height:60px}
+.momo-box{background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:14px;margin-bottom:12px;font-size:14px}
+.momo-box h3{font-size:15px;color:#854d0e;margin-bottom:8px}
+.momo-box p{margin-bottom:6px;color:#713f12}
+.momo-box strong{color:#000;font-size:16px}
+.amount-big{font-size:22px;font-weight:800;color:#b45309;margin:6px 0}
+.copy-btn{background:#facc15;color:#713f12;border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-left:6px}
+.momo-steps{background:#fff;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;color:#334155;line-height:1.5}
+.momo-steps ol{padding-left:18px}
+.modal .pay-btn{width:100%;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+.modal .cancel,.success .book-again{width:100%;background:transparent;border:none;color:#64748b;padding:10px;font-size:14px;cursor:pointer}
+.success{display:none;background:#fff;border-radius:16px;padding:24px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.success.show{display:block}
+.success .check{width:60px;height:60px;background:#16a34a;color:#fff;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.success h2{font-size:18px;margin-bottom:8px}
+.success p{font-size:14px;color:#64748b;margin-bottom:16px}
+.success .join-btn,.booking-card a{display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+.booking-card a{background:#16a34a;padding:8px 14px;font-size:13px;margin-top:8px}
+.success .book-again{border:1px solid #cbd5e1;color:#475569;border-radius:8px;padding:12px;font-weight:600;margin-top:12px}
+.booking-code-big{font-size:32px;font-weight:800;color:#1e40af;letter-spacing:6px;margin:10px 0;background:#eff6ff;padding:12px;border-radius:10px;border:2px dashed #3b82f6}
+.notify-note{font-size:13px;color:#475569;background:#f8fafc;border-radius:8px;padding:10px;margin-top:10px}
+.locked-box{background:#fef3c7;color:#92400e;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;margin-top:8px;display:inline-block}
+#doctorView,#adminView{display:none}
+.empty-msg{text-align:center;color:#64748b;padding:30px 10px;background:#fff;border-radius:12px;font-size:14px}
+.login-box{background:#fff;border-radius:16px;padding:24px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.1);max-width:400px;margin:0 auto}
+.login-box input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:10px}
+.login-box button{width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:600;cursor:pointer}
+.login-box p{font-size:13px;color:#64748b;margin-bottom:12px}
+#loginError,#adminLoginError{color:#dc2626;font-size:13px;margin-top:8px}
+.symptom-box{background:#f8fafc;border-left:3px solid #2563eb;padding:8px 10px;margin:8px 0;font-size:13px;color:#334155;border-radius:4px}
+.txn-box{background:#f0fdf4;border-left:3px solid #16a34a;padding:8px 10px;margin:8px 0;font-size:13px;color:#166534;border-radius:4px}
+.payout-box{background:#eff6ff;border-left:3px solid #3b82f6;padding:8px 10px;margin:8px 0;font-size:13px;color:#1e40af;border-radius:4px}
+.status-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px}
+.status-pending{background:#fef3c7;color:#92400e}
+.status-paid{background:#dcfce7;color:#166534}
+.status-payout{background:#dbeafe;color:#1e40af}
+.status-inactive{background:#fee2e2;color:#991b1b}
+.action-btn{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;margin-right:6px;margin-top:6px}
+.action-btn.green{background:#16a34a}
+.action-btn.whatsapp{background:#25d366}
+.action-btn.gray{background:#64748b}
+.action-btn.red{background:#fff;color:#dc2626;border:1px solid #dc2626}
+.action-btn.red:active{background:#fee2e2}
+.payout-form{background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:14px}
+.payout-form input,.payout-form select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;margin-bottom:8px}
+.payout-form button{width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:10px;font-size:14px;font-weight:600;cursor:pointer}
+.payout-saved{font-size:13px;color:#166534;font-weight:600;margin-bottom:8px}
+.summary-box{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;gap:8px;font-size:12px;font-weight:600}
+.summary-box div{flex:1;text-align:center;background:#f8fafc;border-radius:8px;padding:8px}
+.info-section{background:#fff;border-radius:12px;padding:18px;margin-top:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.info-section h2{font-size:17px;color:#1e293b;margin-bottom:10px}
+.info-section p,.info-section li{font-size:14px;color:#475569;line-height:1.55}
+.info-section ol,.info-section ul{padding-left:20px;margin-top:8px}
+.info-section li{margin-bottom:6px}
+.faq-item{margin-top:10px}
+.faq-item h3{font-size:14px;color:#1e293b;margin-bottom:4px}
+.faq-item p{font-size:13px;color:#64748b}
+.commission-box{display:flex;gap:10px;margin-top:8px}
+.commission-box div{flex:1;background:#f8fafc;padding:8px;border-radius:6px;font-size:12px;text-align:center;font-weight:600}
+</style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <button id="btnPatient" class="active" onclick="switchView('patient')">Patient</button>
-    <button id="btnDoctor" onclick="switchView('doctor')">Doctor</button>
-    <button id="btnAdmin" onclick="switchView('admin')">Admin</button>
-  </div>
-
-  <div id="patientView">
-    <header>
-      <h1>Ask a Doctor</h1>
-      <p>Consult doctors · Order medicines & supplements</p>
-    </header>
-
-    <div class="find-box">
-      <h2>Find My Booking</h2>
-      <input id="findPhone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
-      <input id="findCode" placeholder="4-digit booking code" maxlength="4" inputmode="numeric">
-      <button onclick="findMyBooking()">Find My Booking</button>
-      <div id="findResult"></div>
-    </div>
-
-    <h2 style="margin:16px 0 10px; font-size:18px; color:#1e293b;">Doctors</h2>
-    <div id="doctorList"></div>
-
-    <h2 style="margin:20px 0 10px; font-size:18px; color:#1e293b;">Pharmacy & Supplements</h2>
-    <div class="search-box">
-      <input id="medicineSearch" placeholder="Search products (e.g. vitamin, omega, ginseng...)" oninput="renderMedicines()">
-    </div>
-    <div id="medicineList"></div>
-
-    <div class="modal-bg" id="payModal">
-      <div class="modal">
-        <h2>Pay <span id="payFee"></span> UGX</h2>
-        <p class="sub">Doctor: <b id="payDoctor"></b></p>
-        <div class="momo-box">
-          <h3>Step 1: Send Mobile Money</h3>
-          <p>Send <span class="amount-big" id="momoAmount"></span> UGX to:</p>
-          <p>
-            <strong>MTN:</strong> <span id="mtnNumDisplay"></span>
-            <button class="copy-btn" onclick="copyMtnNumber()">Copy</button>
-          </p>
-          <p id="airtelRow"><strong>Airtel:</strong> <span id="airtelNumDisplay"></span></p>
-          <div class="momo-steps">
-            <b>How to send via MTN Uganda:</b>
-            <ol>
-              <li>Dial <b>*165#</b> on your phone</li>
-              <li>Choose <b>Send Money</b></li>
-              <li>Enter the number above and the exact amount</li>
-              <li>Confirm with your MTN MoMo PIN</li>
-              <li>Copy the <b>Transaction ID</b> from the SMS you receive</li>
-            </ol>
-          </div>
-        </div>
-        <p class="sub" style="margin-top:8px;">Step 2: Enter your details & Mobile Money Transaction ID:</p>
-        <input id="patientName" placeholder="Your full name">
-        <input id="phone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
-        <input id="txnId" placeholder="Mobile Money Transaction ID / Receipt No." style="text-transform:uppercase;">
-        <textarea id="symptoms" placeholder="Briefly describe your symptoms (optional)"></textarea>
-        <button class="pay-btn" onclick="submitManualPayment()">Confirm Payment</button>
-        <button class="cancel" onclick="closeModal()">Cancel</button>
-        <p id="payMsg" style="color:#dc2626; font-size:13px; text-align:center; margin-top:8px;"></p>
-      </div>
-    </div>
-
-    <div class="modal-bg" id="orderModal">
-      <div class="modal">
-        <h2>Order <span id="orderMedName"></span></h2>
-        <p class="sub">Price: <b id="orderMedPrice"></b> UGX</p>
-        <input id="orderName" placeholder="Your full name">
-        <input id="orderPhone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
-        <textarea id="orderAddress" placeholder="Delivery address / area (optional)"></textarea>
-        <div class="momo-box">
-          <h3>Pay via Mobile Money</h3>
-          <p>Send <b id="orderPayAmount"></b> UGX to MTN <b>0791595961</b></p>
-          <p>After payment, we will contact you and arrange delivery.</p>
-        </div>
-        <button class="pay-btn" onclick="submitOrder()">Confirm Order</button>
-        <button class="cancel" onclick="closeOrderModal()">Cancel</button>
-        <p id="orderMsg" style="color:#dc2626; font-size:13px; text-align:center; margin-top:8px;"></p>
-      </div>
-    </div>
-
-    <div class="success" id="successBox">
-      <div class="check">✓</div>
-      <h2>Booking Submitted</h2>
-      <p>Save your <b>4-digit booking code</b> — you need it with your phone number to find your booking later:</p>
-      <div class="booking-code-big" id="successCode">----</div>
-      <p><span id="successDoctor"></span> will see you shortly.</p>
-      <div class="notify-note">
-        After we confirm your payment, we will notify the doctor. Please wait for the doctor to join the video room.
-      </div>
-      <br>
-      <a id="consultLink" class="join-btn" href="#" target="_blank" rel="noopener">Join Video Consultation</a>
-      <button class="book-again" onclick="resetApp()">Book Another</button>
-    </div>
-
-    <div class="success" id="orderSuccessBox">
-      <div class="check">✓</div>
-      <h2>Order Received</h2>
-      <p id="orderSuccessText"></p>
-      <div class="notify-note" id="orderSuccessNote"></div>
-      <button class="book-again" onclick="resetOrder()">Place Another Order</button>
-    </div>
-
-    <div class="info-section">
-      <h2>How It Works</h2>
-      <ol>
-        <li><strong>Choose a doctor</strong> — Select a doctor based on specialty and consultation fee in UGX.</li>
-        <li><strong>Send Mobile Money</strong> — Send the fee via MTN Mobile Money to the number shown.</li>
-        <li><strong>Enter Transaction ID</strong> — Enter your Mobile Money receipt ID and describe your symptoms.</li>
-        <li><strong>Join video consultation</strong> — Tap the link to join a secure live video call.</li>
-        <li><strong>Order supplements</strong> — Pick products under Pharmacy & Supplements, pay via MTN, and we deliver.</li>
-      </ol>
-    </div>
-
-    <div class="info-section">
-      <h2>Frequently Asked Questions</h2>
-      <div class="faq-item">
-        <h3>How much does an online doctor consultation cost in Uganda?</h3>
-        <p>Consultation fees range from 15,000 UGX to 55,000 UGX depending on the doctor's specialty.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How do I pay?</h3>
-        <p>Send MTN Mobile Money to the number shown, then enter your Transaction ID.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Can I order supplements?</h3>
-        <p>Yes. Order vitamins and supplements via WhatsApp or on this site — pay with MTN and we deliver in Kampala.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Are supplements a substitute for medicine?</h3>
-        <p>No. Always consult a doctor before taking any supplement, especially if pregnant, breastfeeding, or on medication.</p>
-      </div>
-    </div>
-  </div>
-
-  <div id="doctorView">
-    <header>
-      <h1>Doctor Dashboard</h1>
-      <p id="doctorSubtitle">Secure login with your doctor email</p>
-    </header>
-
-    <div id="doctorLogin" class="login-box">
-      <input id="doctorEmail" type="email" placeholder="Doctor email">
-      <input id="doctorPassword" type="password" placeholder="Password">
-      <button onclick="loginDoctor()">Login</button>
-      <p id="loginError"></p>
-    </div>
-
-    <div id="doctorDashboard" style="display:none;">
-      <div class="payout-form">
-        <div id="payoutSaved" class="payout-saved" style="display:none;"></div>
-        <input id="doctorPayoutNumber" placeholder="Your MTN/Airtel payout number (e.g. 0772...)">
-        <button onclick="savePayoutNumber()">Save Payout Number</button>
-        <br><br>
-        <div id="waSaved" class="payout-saved" style="display:none;"></div>
-        <input id="doctorWhatsAppNumber" placeholder="Your WhatsApp number (e.g. 256772...)">
-        <button onclick="saveWhatsAppNumber()">Save WhatsApp Number</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <button onclick="listenBookings(currentDoctor.id)" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh</button>
-        <button onclick="logoutDoctor()" style="background:#e2e8f0; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Logout</button>
-      </div>
-      <div id="bookingList"></div>
-    </div>
-  </div>
-
-  <div id="adminView">
-    <header>
-      <h1>Admin / Owner Dashboard</h1>
-      <p id="adminSubtitle">Login with owner email to manage doctors, products & orders</p>
-    </header>
-
-    <div id="adminLogin" class="login-box">
-      <input id="adminEmail" type="email" placeholder="Owner email">
-      <input id="adminPassword" type="password" placeholder="Password">
-      <button onclick="loginAdmin()">Login</button>
-      <p id="adminLoginError"></p>
-    </div>
-
-    <div id="adminDashboard" style="display:none;">
-      <div class="payout-form">
-        <h3 style="margin-bottom:8px; font-size:15px;">Make Me Admin (one-time setup)</h3>
-        <button onclick="makeMeAdmin()" style="background:#16a34a;">Make me Admin</button>
-        <p id="makeAdminMsg" style="font-size:13px; margin-top:6px;"></p>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-        <button onclick="toggleAdminDoctors()" id="toggleDoctorsBtn" style="background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Show Doctors</button>
-      </div>
-
-      <div id="adminDoctorsSection" style="display:none;">
-        <div class="payout-form">
-          <h3 style="margin-bottom:8px; font-size:15px;">Add New Doctor</h3>
-          <input id="newDocName" placeholder="Full name (e.g. Dr. John Doe)">
-          <input id="newDocSpecialty" placeholder="Specialty (e.g. General Medicine)">
-          <input id="newDocFee" type="number" placeholder="Fee in UGX (e.g. 15000)">
-          <input id="newDocEmail" type="email" placeholder="Login email (must exist in Firebase Auth)">
-          <button onclick="addDoctor()">Add Doctor</button>
-        </div>
-        <h3 style="margin:12px 0 8px; font-size:15px;">Manage Doctors</h3>
-        <div id="doctorAdminList"></div>
-      </div>
-
-      <h3 style="margin:16px 0 8px; font-size:15px;">Add Product (Medicine / Supplement)</h3>
-      <div class="payout-form">
-        <input id="newMedName" placeholder="Product name (e.g. Osavi Vitamin B12 60 caps)">
-        <input id="newMedDesc" placeholder="Short description">
-        <input id="newMedPrice" type="number" placeholder="Price in UGX">
-        <input id="newMedImage" placeholder="Image URL (e.g. https://.../b12.jpg)">
-        <input id="newMedCommission" type="number" placeholder="Commission % (e.g. 20)">
-        <input id="newMedSupplier" placeholder="Supplier WhatsApp number (e.g. 256757513598)">
-        <button onclick="addMedicine()">Add Product</button>
-      </div>
-
-      <h3 style="margin:12px 0 8px; font-size:15px;">Manage Products</h3>
-      <div id="medicineAdminList"></div>
-
-      <h3 style="margin:16px 0 8px; font-size:15px;">Product Orders</h3>
-      <div class="summary-box" id="adminOrderSummary"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <button onclick="listenAdminOrders()" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh Orders</button>
-      </div>
-      <div id="orderAdminList"></div>
-
-      <h3 style="margin:16px 0 8px; font-size:15px;">Doctor Bookings</h3>
-      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-        <button onclick="deleteAllBookings()" class="action-btn red">Delete All Bookings</button>
-        <button onclick="deleteAllOrders()" class="action-btn red">Delete All Orders</button>
-      </div>
-      <div class="summary-box" id="adminSummary"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <button onclick="listenAdminBookings()" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Refresh Bookings</button>
-        <button onclick="logoutAdmin()" style="background:#e2e8f0; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">Logout</button>
-      </div>
-      <div id="adminList"></div>
-    </div>
-  </div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDncSRxwZ34Vv-H7u58Wvp7WtraBwZYNkY",
-    authDomain: "ask-a-doctor-78cae.firebaseapp.com",
-    databaseURL: "https://ask-a-doctor-78cae-default-rtdb.firebaseio.com",
-    projectId: "ask-a-doctor-78cae",
-    storageBucket: "ask-a-doctor-78cae.firebasestorage.app",
-    messagingSenderId: "175657742047",
-    appId: "1:175657742047:web:0cc3a894a43afc4492836a",
-    measurementId: "G-KH6W2XT1D2"
-  };
-
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.database();
-
-  const MTN_NUMBER = "0791595961";
-  const AIRTEL_NUMBER = "";
-  const COMMISSION_PERCENT = 15;
-  const ADMIN_EMAIL = "penfieldfrank@gmail.com";
-
-  let doctors = [];
-  let selectedDoctor = null;
-  let currentDoctor = null;
-  let adminUser = null;
-  let adminDoctorsCache = [];
-  let medicines = [];
-  let selectedMedicine = null;
-  let adminMedicinesCache = [];
-  let adminOrdersCache = [];
-
-  function initPaymentNumbers() {
-    document.getElementById('mtnNumDisplay').textContent = MTN_NUMBER || 'Not available';
-    const airtelDisplay = document.getElementById('airtelNumDisplay');
-    const airtelRow = document.getElementById('airtelRow');
-    if (AIRTEL_NUMBER) {
-      airtelDisplay.textContent = AIRTEL_NUMBER;
-    } else {
-      airtelRow.style.display = 'none';
-    }
-  }
-
-  function copyMtnNumber() {
-    navigator.clipboard.writeText(MTN_NUMBER).then(() => {
-      alert('MTN number copied: ' + MTN_NUMBER);
-    }).catch(() => {
-      alert('Could not copy automatically. Number is: ' + MTN_NUMBER);
-    });
-  }
-
-  function loadDoctorsFromFirebase() {
-    db.ref('doctors').once('value').then(snap => {
-      const data = snap.val() || {};
-      doctors = Object.keys(data)
-        .filter(id => data[id] && data[id].active !== false)
-        .map(id => ({
-          id,
-          email: (data[id].email || '').toLowerCase(),
-          name: data[id].name || 'Doctor',
-          specialty: data[id].specialty || 'General Medicine',
-          fee: Number(data[id].fee || 0),
-          photo: data[id].photo || ''
-        }));
-      renderDoctors();
-    }).catch(err => {
-      document.getElementById('doctorList').innerHTML =
-        '<div class="empty-msg">Failed to load doctors: ' + err.message + '</div>';
-    });
-  }
-
-  function switchView(view) {
-    document.getElementById('patientView').style.display = view === 'patient' ? 'block' : 'none';
-    document.getElementById('doctorView').style.display = view === 'doctor' ? 'block' : 'none';
-    document.getElementById('adminView').style.display = view === 'admin' ? 'block' : 'none';
-
-    document.getElementById('btnPatient').classList.toggle('active', view === 'patient');
-    document.getElementById('btnDoctor').classList.toggle('active', view === 'doctor');
-    document.getElementById('btnAdmin').classList.toggle('active', view === 'admin');
-
-    if (view === 'patient') {
-      loadDoctorsFromFirebase();
-      loadMedicinesFromFirebase();
-    }
-
-    if (view === 'doctor') {
-      if (currentDoctor) {
-        document.getElementById('doctorLogin').style.display = 'none';
-        document.getElementById('doctorDashboard').style.display = 'block';
-        loadDoctorSettings();
-        listenBookings(currentDoctor.id);
-      } else {
-        document.getElementById('doctorLogin').style.display = 'block';
-        document.getElementById('doctorDashboard').style.display = 'none';
-      }
-    }
-
-    if (view === 'admin') {
-      if (adminUser) {
-        document.getElementById('adminLogin').style.display = 'none';
-        document.getElementById('adminDashboard').style.display = 'block';
-        loadAdminDoctors();
-        loadAdminMedicines();
-        listenAdminBookings();
-        listenAdminOrders();
-      } else {
-        document.getElementById('adminLogin').style.display = 'block';
-        document.getElementById('adminDashboard').style.display = 'none';
-      }
-    }
-  }
-
-  function renderDoctors() {
-    const list = document.getElementById('doctorList');
-    if (!doctors.length) {
-      list.innerHTML = '<div class="empty-msg">No doctors available right now.</div>';
-      return;
-    }
-    list.innerHTML = doctors.map(d => `
-      <div class="doctor-card">
-        ${d.photo ? `<img src="${d.photo}" alt="${d.name}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">` : ''}
-        <div class="info" style="flex:1;">
-          <h3>${d.name}</h3>
-          <p>${d.specialty}</p>
-          <p class="fee">${d.fee.toLocaleString()} UGX</p>
-        </div>
-        <button onclick="openPay('${d.id}')">Book</button>
-      </div>
-    `).join('');
-  }
-
-  function openPay(id) {
-    selectedDoctor = doctors.find(d => d.id === id);
-    if (!selectedDoctor) return;
-    document.getElementById('payFee').textContent = selectedDoctor.fee.toLocaleString();
-    document.getElementById('momoAmount').textContent = selectedDoctor.fee.toLocaleString();
-    document.getElementById('payDoctor').textContent = selectedDoctor.name;
-    document.getElementById('payModal').classList.add('show');
-    document.getElementById('payMsg').textContent = '';
-  }
-
-  function closeModal() {
-    document.getElementById('payModal').classList.remove('show');
-  }
-
-  function normalizeWhatsApp(num) {
-    let clean = (num || '').replace(/\D/g, '');
-    if (clean.startsWith('0')) clean = '256' + clean.slice(1);
-    return clean;
-  }
-
-  function normalizePhone(phone) {
-    return (phone || '').replace(/\D/g, '');
-  }
-
-  function generateBookingCode() {
-    return String(Math.floor(1000 + Math.random() * 9000));
-  }
-
-  function submitManualPayment() {
-    const name = document.getElementById('patientName').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const txnId = document.getElementById('txnId').value.trim().toUpperCase();
-    const symptoms = document.getElementById('symptoms').value.trim();
-    const payMsg = document.getElementById('payMsg');
-
-    if (!name) return payMsg.textContent = 'Please enter your name';
-    if (!phone || phone.length < 10) return payMsg.textContent = 'Enter a valid phone number';
-    if (!txnId || txnId.length < 4) return payMsg.textContent = 'Please enter your Mobile Money Transaction ID';
-
-    payMsg.style.color = '#2563eb';
-    payMsg.textContent = 'Saving your booking...';
-
-    const roomName = 'AskDoctor-' + Math.random().toString(36).slice(2, 8);
-    const videoUrl = 'https://meet.jit.si/' + roomName + '#' + encodeURIComponent(name);
-
-    const bookingCode = generateBookingCode();
-    const phoneLast9 = normalizePhone(phone).slice(-9);
-    const lookupKey = phoneLast9 + '_' + bookingCode;
-
-    const bookingData = {
-      doctorId: selectedDoctor.id,
-      doctorName: selectedDoctor.name,
-      patientName: name,
-      phone: normalizePhone(phone),
-      txnId,
-      symptoms: symptoms || 'Not provided',
-      fee: selectedDoctor.fee,
-      commission: Math.round(selectedDoctor.fee * COMMISSION_PERCENT / 100),
-      doctorPayout: Math.round(selectedDoctor.fee * (100 - COMMISSION_PERCENT) / 100),
-      paymentStatus: 'pending_verification',
-      payoutStatus: 'not_sent',
-      bookingCode,
-      videoUrl,
-      time: new Date().toLocaleString()
-    };
-
-    db.ref('bookings/' + selectedDoctor.id).push(bookingData).then(() => {
-      return db.ref('publicLookup/' + lookupKey).set({
-        doctorId: selectedDoctor.id,
-        doctorName: selectedDoctor.name,
-        patientName: name,
-        phone: phoneLast9,
-        txnId,
-        fee: selectedDoctor.fee,
-        symptoms: symptoms || 'Not provided',
-        paymentStatus: 'pending_verification',
-        bookingCode,
-        videoUrl,
-        time: new Date().toLocaleString()
-      });
-    }).then(() => {
-      closeModal();
-      showSuccess(bookingData, videoUrl);
-    }).catch(err => {
-      payMsg.style.color = '#dc2626';
-      payMsg.textContent = 'Failed to save booking: ' + err.message;
-    });
-  }
-
-  function buildWhatsAppMessage(b) {
-    return encodeURIComponent(
-      `New booking for ${b.doctorName}\n` +
-      `Patient: ${b.patientName}\n` +
-      `Phone: ${b.phone}\n` +
-      `Txn ID: ${b.txnId}\n` +
-      `Fee: ${b.fee.toLocaleString()} UGX\n` +
-      `Symptoms: ${b.symptoms}\n` +
-      `Booking Code: ${b.bookingCode}\n` +
-      `Video room: ${b.videoUrl}`
-    );
-  }
-
-  function showSuccess(bookingData, videoUrl) {
-    document.getElementById('successDoctor').textContent = selectedDoctor.name;
-    document.getElementById('successCode').textContent = bookingData.bookingCode;
-
-    const link = document.getElementById('consultLink');
-    link.href = videoUrl;
-    link.textContent = 'Join Video Consultation';
-
-    document.getElementById('doctorList').style.display = 'none';
-    document.getElementById('successBox').classList.add('show');
-  }
-
-  function resetApp() {
-    document.getElementById('successBox').classList.remove('show');
-    document.getElementById('doctorList').style.display = 'block';
-    document.getElementById('patientName').value = '';
-    document.getElementById('phone').value = '';
-    document.getElementById('txnId').value = '';
-    document.getElementById('symptoms').value = '';
-    document.getElementById('payMsg').textContent = '';
-  }
-
-  // ===== PRODUCTS WITH SEARCH =====
-  function loadMedicinesFromFirebase() {
-    db.ref('medicines').once('value').then(snap => {
-      const data = snap.val() || {};
-      medicines = Object.keys(data)
-        .filter(id => data[id] && data[id].active !== false)
-        .map(id => ({
-          id,
-          name: data[id].name || 'Product',
-          description: data[id].description || '',
-          price: Number(data[id].price || 0),
-          image: data[id].image || '',
-          commissionPercent: Number(data[id].commissionPercent || 20),
-          supplierPhone: data[id].supplierPhone || ''
-        }));
-      renderMedicines();
-    }).catch(err => {
-      document.getElementById('medicineList').innerHTML =
-        '<div class="empty-msg">Failed to load products: ' + err.message + '</div>';
-    });
-  }
-
-  function renderMedicines() {
-    const list = document.getElementById('medicineList');
-    const searchInput = document.getElementById('medicineSearch');
-    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
-
-    const filtered = medicines.filter(m =>
-      !query ||
-      (m.name || '').toLowerCase().includes(query) ||
-      (m.description || '').toLowerCase().includes(query)
-    );
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="empty-msg">' + (query ? 'No products match your search.' : 'No products listed yet.') + '</div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map(m => `
-      <div class="doctor-card">
-        ${m.image ? `<img src="${m.image}" alt="${m.name}" style="width:110px;height:110px;border-radius:10px;object-fit:cover;">` : ''}
-        <div class="info" style="flex:1;">
-          <h3>${m.name}</h3>
-          <p>${m.description || ''}</p>
-          <p class="fee">${m.price.toLocaleString()} UGX</p>
-        </div>
-        <button onclick="openOrder('${m.id}')">Order</button>
-      </div>
-    `).join('');
-  }
-
-  function openOrder(id) {
-    selectedMedicine = medicines.find(m => m.id === id);
-    if (!selectedMedicine) return;
-    document.getElementById('orderMedName').textContent = selectedMedicine.name;
-    document.getElementById('orderMedPrice').textContent = selectedMedicine.price.toLocaleString();
-    document.getElementById('orderPayAmount').textContent = selectedMedicine.price.toLocaleString();
-    document.getElementById('orderModal').classList.add('show');
-    document.getElementById('orderMsg').textContent = '';
-  }
-
-  function closeOrderModal() {
-    document.getElementById('orderModal').classList.remove('show');
-  }
-
-  function submitOrder() {
-    const name = document.getElementById('orderName').value.trim();
-    const phone = document.getElementById('orderPhone').value.trim();
-    const address = document.getElementById('orderAddress').value.trim();
-    const msg = document.getElementById('orderMsg');
-
-    if (!name) return msg.textContent = 'Please enter your name';
-    if (!phone || phone.length < 10) return msg.textContent = 'Enter a valid phone number';
-
-    msg.style.color = '#2563eb';
-    msg.textContent = 'Saving your order...';
-
-    const orderCode = String(Math.floor(1000 + Math.random() * 9000));
-    const orderData = {
-      productId: selectedMedicine.id,
-      productName: selectedMedicine.name,
-      customerName: name,
-      customerPhone: normalizePhone(phone),
-      address: address || 'Not provided',
-      price: selectedMedicine.price,
-      commissionPercent: selectedMedicine.commissionPercent,
-      commission: Math.round(selectedMedicine.price * selectedMedicine.commissionPercent / 100),
-      supplierPayout: Math.round(selectedMedicine.price * (100 - selectedMedicine.commissionPercent) / 100),
-      supplierPhone: selectedMedicine.supplierPhone || '',
-      status: 'pending_payment',
-      orderCode,
-      time: new Date().toLocaleString()
-    };
-
-    db.ref('orders').push(orderData).then(() => {
-      closeOrderModal();
-      document.getElementById('orderSuccessText').textContent =
-        'Order #' + orderCode + ' for ' + selectedMedicine.name + ' (' + selectedMedicine.price.toLocaleString() + ' UGX) received.';
-      document.getElementById('orderSuccessNote').textContent =
-        'Send ' + selectedMedicine.price.toLocaleString() + ' UGX to MTN 0791595961. We will contact you on ' + phone + ' to confirm delivery.';
-      document.getElementById('medicineList').style.display = 'none';
-      document.getElementById('orderSuccessBox').classList.add('show');
-    }).catch(err => {
-      msg.style.color = '#dc2626';
-      msg.textContent = 'Failed to save order: ' + err.message;
-    });
-  }
-
-  function resetOrder() {
-    document.getElementById('orderSuccessBox').classList.remove('show');
-    document.getElementById('medicineList').style.display = 'block';
-    document.getElementById('orderName').value = '';
-    document.getElementById('orderPhone').value = '';
-    document.getElementById('orderAddress').value = '';
-  }
-        function findMyBooking() {
-      const phoneRaw = document.getElementById('findPhone').value.trim();
-      const codeRaw = document.getElementById('findCode').value.trim();
-      const phone = normalizePhone(phoneRaw);
-      const last9 = phone.slice(-9);
-      const result = document.getElementById('findResult');
-
-      if (!last9 || last9.length < 9) {
-        result.innerHTML = '<div class="empty-msg">Enter a valid phone number.</div>';
-        return;
-      }
-      if (!/^\d{4}$/.test(codeRaw)) {
-        result.innerHTML = '<div class="empty-msg">Enter your 4-digit booking code.</div>';
-        return;
-      }
-
-      result.innerHTML = '<div class="empty-msg">Searching...</div>';
-
-      const lookupKey = last9 + '_' + codeRaw;
-
-      db.ref('publicLookup/' + lookupKey).once('value').then(snapshot => {
-        const b = snapshot.val();
-        if (!b) {
-          result.innerHTML = '<div class="empty-msg">No booking found. Check your phone number and 4-digit code.</div>';
-          return;
-        }
-
-        const paid = b.paymentStatus === 'paid';
-        const badge = paid
-          ? '<span class="status-badge status-paid">PAID</span>'
-          : '<span class="status-badge status-pending">PENDING</span>';
-        const action = paid
-          ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`
-          : `<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>`;
-
-        result.innerHTML = `
-          <div class="booking-card">
-            <h3>${b.patientName} ${badge}</h3>
-            <p>Doctor: <b>${b.doctorName}</b></p>
-            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
-            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-            <p>Time: ${b.time}</p>
-            ${action}
-          </div>
-        `;
-      }).catch(err => {
-        result.innerHTML = '<div class="empty-msg">Search error: ' + err.message + '</div>';
-      });
-    }
-
-    function loginDoctor() {
-      const email = document.getElementById('doctorEmail').value.trim().toLowerCase();
-      const password = document.getElementById('doctorPassword').value;
-      const errBox = document.getElementById('loginError');
-      errBox.textContent = 'Logging in...';
-
-      auth.signInWithEmailAndPassword(email, password)
-        .then(cred => {
-          return db.ref('doctors').once('value').then(snap => {
-            const data = snap.val() || {};
-            const foundId = Object.keys(data).find(id =>
-              (data[id].email || '').toLowerCase() === email && data[id].active !== false
-            );
-            if (!foundId) {
-              errBox.textContent = 'This email is not registered as an active doctor.';
-              auth.signOut();
-              return;
-            }
-            const d = data[foundId];
-            currentDoctor = {
-              id: foundId,
-              email,
-              name: d.name || 'Doctor',
-              specialty: d.specialty || 'General Medicine',
-              fee: Number(d.fee || 0)
-            };
-            errBox.textContent = '';
-            document.getElementById('doctorPassword').value = '';
-            document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + currentDoctor.name;
-            document.getElementById('doctorLogin').style.display = 'none';
-            document.getElementById('doctorDashboard').style.display = 'block';
-            loadDoctorSettings();
-            listenBookings(currentDoctor.id);
-          });
-        })
-        .catch(err => {
-          errBox.textContent = 'Login failed: ' + err.message;
-        });
-    }
-
-    function logoutDoctor() {
-      auth.signOut();
-      currentDoctor = null;
-      document.getElementById('doctorSubtitle').textContent = 'Secure login with your doctor email';
-      document.getElementById('doctorDashboard').style.display = 'none';
-      document.getElementById('doctorLogin').style.display = 'block';
-      document.getElementById('doctorEmail').value = '';
-      document.getElementById('doctorPassword').value = '';
-      document.getElementById('loginError').textContent = '';
-      document.getElementById('bookingList').innerHTML = '';
-    }
-
-    function loadDoctorSettings() {
-      if (!currentDoctor) return;
-      db.ref('doctors/' + currentDoctor.id).once('value', snap => {
-        const data = snap.val() || {};
-        const savedPayout = document.getElementById('payoutSaved');
-        if (data.payoutNumber) {
-          savedPayout.style.display = 'block';
-          savedPayout.textContent = 'Saved payout number: ' + data.payoutNumber;
-          document.getElementById('doctorPayoutNumber').value = data.payoutNumber;
-        } else {
-          savedPayout.style.display = 'none';
-        }
-        const savedWa = document.getElementById('waSaved');
-        if (data.whatsappNumber) {
-          savedWa.style.display = 'block';
-          savedWa.textContent = 'Saved WhatsApp number: ' + data.whatsappNumber;
-          document.getElementById('doctorWhatsAppNumber').value = data.whatsappNumber;
-        } else {
-          savedWa.style.display = 'none';
-        }
-      });
-    }
-
-    function savePayoutNumber() {
-      const num = document.getElementById('doctorPayoutNumber').value.trim();
-      if (!num || num.length < 10) return alert('Enter a valid Mobile Money number');
-      db.ref('doctors/' + currentDoctor.id + '/payoutNumber').set(num)
-        .then(() => {
-          document.getElementById('payoutSaved').style.display = 'block';
-          document.getElementById('payoutSaved').textContent = 'Saved payout number: ' + num;
-        })
-        .catch(err => alert('Failed to save payout number: ' + err.message));
-    }
-
-    function saveWhatsAppNumber() {
-      const num = document.getElementById('doctorWhatsAppNumber').value.trim();
-      if (!num || num.length < 10) return alert('Enter a valid WhatsApp number (e.g. 256772123456)');
-      const normalized = normalizeWhatsApp(num);
-      db.ref('doctors/' + currentDoctor.id + '/whatsappNumber').set(normalized)
-        .then(() => {
-          document.getElementById('waSaved').style.display = 'block';
-          document.getElementById('waSaved').textContent = 'Saved WhatsApp number: ' + normalized;
-          document.getElementById('doctorWhatsAppNumber').value = normalized;
-        })
-        .catch(err => alert('Failed to save WhatsApp number: ' + err.message));
-    }
-
-    function statusBadge(status) {
-      if (status === 'paid' || status === 'confirmed' || status === 'delivered') {
-        return '<span class="status-badge status-paid">' + status.toUpperCase() + '</span>';
-      }
-      return '<span class="status-badge status-pending">PENDING</span>';
-    }
-
-    function listenBookings(doctorId) {
-      const list = document.getElementById('bookingList');
-      list.innerHTML = '<div class="empty-msg">Loading bookings...</div>';
-
-      db.ref('bookings/' + doctorId).once('value', snapshot => {
-        const data = snapshot.val();
-        if (!data) {
-          list.innerHTML = '<div class="empty-msg">No bookings yet for ' + currentDoctor.name + '.</div>';
-          return;
-        }
-        const bookings = Object.values(data).reverse();
-
-        list.innerHTML = bookings.map(b => {
-          const paid = b.paymentStatus === 'paid';
-          const action = paid
-            ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>`
-            : `<div class="locked-box">🔒 Video room locked until Admin confirms payment (PAID).</div>`;
-          return `
-          <div class="booking-card">
-            <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
-            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
-            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-            <p>Time: ${b.time}</p>
-            ${action}
-          </div>
-        `;
-        }).join('');
-      }).catch(err => {
-        list.innerHTML = '<div class="empty-msg">Database read error: ' + err.message + '</div>';
-      });
-    }
-
-    function loginAdmin() {
-      const email = document.getElementById('adminEmail').value.trim().toLowerCase();
-      const password = document.getElementById('adminPassword').value;
-      const errBox = document.getElementById('adminLoginError');
-      errBox.textContent = 'Logging in...';
-
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        errBox.textContent = 'Only the site owner email can access Admin.';
-        return;
-      }
-
-      auth.signInWithEmailAndPassword(email, password)
-        .then(cred => {
-          adminUser = cred.user;
-          errBox.textContent = '';
-          document.getElementById('adminPassword').value = '';
-          document.getElementById('adminSubtitle').textContent = 'Logged in as Owner (' + email + ')';
-          document.getElementById('adminLogin').style.display = 'none';
-          document.getElementById('adminDashboard').style.display = 'block';
-          loadAdminDoctors();
-          loadAdminMedicines();
-          listenAdminBookings();
-          listenAdminOrders();
-        })
-        .catch(err => {
-          errBox.textContent = 'Login failed: ' + err.message;
-        });
-    }
-
-    function logoutAdmin() {
-      auth.signOut();
-      adminUser = null;
-      document.getElementById('adminSubtitle').textContent = 'Login with owner email to manage doctors, products & orders';
-      document.getElementById('adminDashboard').style.display = 'none';
-      document.getElementById('adminLogin').style.display = 'block';
-      document.getElementById('adminEmail').value = '';
-      document.getElementById('adminPassword').value = '';
-      document.getElementById('adminLoginError').textContent = '';
-      document.getElementById('adminList').innerHTML = '';
-      document.getElementById('doctorAdminList').innerHTML = '';
-      document.getElementById('medicineAdminList').innerHTML = '';
-      document.getElementById('orderAdminList').innerHTML = '';
-    }
-
-    function makeMeAdmin() {
-      if (!adminUser) return alert('Login first with owner email.');
-      const uid = adminUser.uid;
-      db.ref('admins/' + uid).set(true)
-        .then(() => {
-          document.getElementById('makeAdminMsg').style.color = '#16a34a';
-          document.getElementById('makeAdminMsg').textContent = 'Admin UID saved: ' + uid;
-        })
-        .catch(err => {
-          document.getElementById('makeAdminMsg').style.color = '#dc2626';
-          document.getElementById('makeAdminMsg').textContent = 'Failed: ' + err.message;
-        });
-    }
-
-    function toggleAdminDoctors() {
-      const sec = document.getElementById('adminDoctorsSection');
-      const btn = document.getElementById('toggleDoctorsBtn');
-      if (sec.style.display === 'none') {
-        sec.style.display = 'block';
-        btn.textContent = 'Hide Doctors';
-      } else {
-        sec.style.display = 'none';
-        btn.textContent = 'Show Doctors';
-      }
-    }
-
-    function loadAdminDoctors() {
-      const box = document.getElementById('doctorAdminList');
-      box.innerHTML = '<div class="empty-msg">Loading doctors...</div>';
-
-      db.ref('doctors').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminDoctorsCache = Object.keys(data).map(id => ({
-          id,
-          ...data[id],
-          active: data[id].active !== false
-        }));
-
-        if (!adminDoctorsCache.length) {
-          box.innerHTML = '<div class="empty-msg">No doctors yet. Add one above.</div>';
-          return;
-        }
-
-        box.innerHTML = adminDoctorsCache.map(d => `
-          <div class="booking-card">
-            <h3>${d.name} ${d.active ? '' : '<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
-            <p>${d.specialty} · ${Number(d.fee || 0).toLocaleString()} UGX</p>
-            <p>Email: ${d.email || 'N/A'}</p>
-            <p>ID: <b>${d.id}</b></p>
-            <button class="action-btn" onclick="toggleDoctorActive('${d.id}', ${!d.active})">${d.active ? 'Deactivate' : 'Activate'}</button>
-            <button class="action-btn red" onclick="deleteDoctor('${d.id}')">Delete Doctor</button>
-          </div>
-        `).join('');
-      }).catch(err => {
-        box.innerHTML = '<div class="empty-msg">Failed to load doctors: ' + err.message + '</div>';
-      });
-    }
-
-    function addDoctor() {
-      const name = document.getElementById('newDocName').value.trim();
-      const specialty = document.getElementById('newDocSpecialty').value.trim();
-      const fee = Number(document.getElementById('newDocFee').value);
-      const email = document.getElementById('newDocEmail').value.trim().toLowerCase();
-
-      if (!name || !specialty || !fee || !email) {
-        return alert('Please fill all doctor fields (name, specialty, fee, email).');
-      }
-
-      const newRef = db.ref('doctors').push();
-      newRef.set({ name, specialty, fee, email, active: true })
-        .then(() => {
-          document.getElementById('newDocName').value = '';
-          document.getElementById('newDocSpecialty').value = '';
-          document.getElementById('newDocFee').value = '';
-          document.getElementById('newDocEmail').value = '';
-          alert('Doctor added. Remember to also create their login in Firebase Authentication with email: ' + email);
-          loadAdminDoctors();
-        })
-        .catch(err => alert('Failed to add doctor: ' + err.message));
-    }
-
-    function toggleDoctorActive(id, active) {
-      db.ref('doctors/' + id).update({ active }).then(() => loadAdminDoctors())
-        .catch(err => alert('Failed: ' + err.message));
-    }
-
-    function deleteDoctor(id) {
-      if (!confirm('Delete this doctor permanently? Their bookings will remain.')) return;
-      db.ref('doctors/' + id).remove().then(() => loadAdminDoctors())
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    function loadAdminMedicines() {
-      const box = document.getElementById('medicineAdminList');
-      box.innerHTML = '<div class="empty-msg">Loading products...</div>';
-
-      db.ref('medicines').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminMedicinesCache = Object.keys(data).map(id => ({
-          id,
-          ...data[id],
-          active: data[id].active !== false
-        }));
-
-        if (!adminMedicinesCache.length) {
-          box.innerHTML = '<div class="empty-msg">No products yet. Add one above.</div>';
-          return;
-        }
-
-        box.innerHTML = adminMedicinesCache.map(m => `
-          <div class="booking-card">
-            <h3>${m.name} ${m.active ? '' : '<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
-            <p>${m.description || ''}</p>
-            <p>${Number(m.price || 0).toLocaleString()} UGX · Commission: ${Number(m.commissionPercent || 20)}%</p>
-            <p>Supplier: ${m.supplierPhone || 'N/A'}</p>
-            <button class="action-btn" onclick="toggleMedicineActive('${m.id}', ${!m.active})">${m.active ? 'Deactivate' : 'Activate'}</button>
-            <button class="action-btn red" onclick="deleteMedicine('${m.id}')">Delete Product</button>
-          </div>
-        `).join('');
-      }).catch(err => {
-        box.innerHTML = '<div class="empty-msg">Failed to load products: ' + err.message + '</div>';
-      });
-    }
-
-    function addMedicine() {
-      const name = document.getElementById('newMedName').value.trim();
-      const description = document.getElementById('newMedDesc').value.trim();
-      const price = Number(document.getElementById('newMedPrice').value);
-      const image = document.getElementById('newMedImage').value.trim();
-      const commissionPercent = Number(document.getElementById('newMedCommission').value) || 20;
-      const supplierPhone = normalizeWhatsApp(document.getElementById('newMedSupplier').value.trim());
-
-      if (!name || !price) return alert('Product name and price are required.');
-
-      db.ref('medicines').push({
-        name,
-        description,
-        price,
-        image,
-        commissionPercent,
-        supplierPhone,
-        active: true
-      }).then(() => {
-        document.getElementById('newMedName').value = '';
-        document.getElementById('newMedDesc').value = '';
-        document.getElementById('newMedPrice').value = '';
-        document.getElementById('newMedImage').value = '';
-        document.getElementById('newMedCommission').value = '';
-        document.getElementById('newMedSupplier').value = '';
-        loadAdminMedicines();
-      }).catch(err => alert('Failed to add product: ' + err.message));
-    }
-
-    function toggleMedicineActive(id, active) {
-      db.ref('medicines/' + id).update({ active }).then(() => loadAdminMedicines())
-        .catch(err => alert('Failed: ' + err.message));
-    }
-
-    function deleteMedicine(id) {
-      if (!confirm('Delete this product permanently?')) return;
-      db.ref('medicines/' + id).remove().then(() => loadAdminMedicines())
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    // ===== FIXED listenAdminOrders (uses o consistently) =====
-    function listenAdminOrders() {
-      const list = document.getElementById('orderAdminList');
-      list.innerHTML = '<div class="empty-msg">Loading orders...</div>';
-
-      db.ref('orders').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminOrdersCache = Object.keys(data).map(id => ({ id, ...data[id] }));
-
-        if (!adminOrdersCache.length) {
-          list.innerHTML = '<div class="empty-msg">No orders yet.</div>';
-          document.getElementById('adminOrderSummary').innerHTML = '';
-          return;
-        }
-
-        adminOrdersCache.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
-
-        const pending = adminOrdersCache.filter(o => o.status !== 'paid' && o.status !== 'delivered').length;
-        const paid = adminOrdersCache.filter(o => o.status === 'paid' || o.status === 'delivered').length;
-
-        document.getElementById('adminOrderSummary').innerHTML = `
-          <div>Pending: ${pending}</div>
-          <div>Paid: ${paid}</div>
-        `;
-
-        list.innerHTML = adminOrdersCache.map((o, idx) => {
-          const waUrl = o.supplierPhone
-            ? 'https://wa.me/' + o.supplierPhone + '?text=' + encodeURIComponent(
-                `New order #${o.orderCode}\nProduct: ${o.productName}\nCustomer: ${o.customerName} (${o.customerPhone})\nAddress: ${o.address}\nPrice: ${Number(o.price||0).toLocaleString()} UGX\nSupplier payout: ${Number(o.supplierPayout||0).toLocaleString()} UGX`
-              )
-            : '#';
-          return `
-          <div class="booking-card">
-            <h3>${o.productName} ${statusBadge(o.status || 'pending')}</h3>
-            <p>Customer: <b>${o.customerName}</b> (${o.customerPhone})</p>
-            <p>Address: ${o.address || 'Not provided'}</p>
-            <p>Order #${o.orderCode} · ${Number(o.price||0).toLocaleString()} UGX</p>
-            <div class="commission-box">
-              <div>Price:<br>${Number(o.price||0).toLocaleString()} UGX</div>
-              <div style="color:#16a34a;">Your Commission (${o.commissionPercent||20}%):<br>${Number(o.commission||0).toLocaleString()} UGX</div>
-              <div style="color:#2563eb;">Supplier Payout:<br>${Number(o.supplierPayout||0).toLocaleString()} UGX</div>
-            </div>
-            <p style="margin-top:6px;">Time: ${o.time}</p>
-            ${o.status !== 'paid' && o.status !== 'delivered' ? `<button class="action-btn green" onclick="markOrderPaid(${idx})">Mark Paid</button>` : ''}
-              function findMyBooking() {
-      const phoneRaw = document.getElementById('findPhone').value.trim();
-      const codeRaw = document.getElementById('findCode').value.trim();
-      const phone = normalizePhone(phoneRaw);
-      const last9 = phone.slice(-9);
-      const result = document.getElementById('findResult');
-
-      if (!last9 || last9.length < 9) {
-        result.innerHTML = '<div class="empty-msg">Enter a valid phone number.</div>';
-        return;
-      }
-      if (!/^\d{4}$/.test(codeRaw)) {
-        result.innerHTML = '<div class="empty-msg">Enter your 4-digit booking code.</div>';
-        return;
-      }
-
-      result.innerHTML = '<div class="empty-msg">Searching...</div>';
-
-      const lookupKey = last9 + '_' + codeRaw;
-
-      db.ref('publicLookup/' + lookupKey).once('value').then(snapshot => {
-        const b = snapshot.val();
-        if (!b) {
-          result.innerHTML = '<div class="empty-msg">No booking found. Check your phone number and 4-digit code.</div>';
-          return;
-        }
-
-        const paid = b.paymentStatus === 'paid';
-        const badge = paid
-          ? '<span class="status-badge status-paid">PAID</span>'
-          : '<span class="status-badge status-pending">PENDING</span>';
-        const action = paid
-          ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`
-          : `<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>`;
-
-        result.innerHTML = `
-          <div class="booking-card">
-            <h3>${b.patientName} ${badge}</h3>
-            <p>Doctor: <b>${b.doctorName}</b></p>
-            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
-            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-            <p>Time: ${b.time}</p>
-            ${action}
-          </div>
-        `;
-      }).catch(err => {
-        result.innerHTML = '<div class="empty-msg">Search error: ' + err.message + '</div>';
-      });
-    }
-
-    function loginDoctor() {
-      const email = document.getElementById('doctorEmail').value.trim().toLowerCase();
-      const password = document.getElementById('doctorPassword').value;
-      const errBox = document.getElementById('loginError');
-      errBox.textContent = 'Logging in...';
-
-      auth.signInWithEmailAndPassword(email, password)
-        .then(cred => {
-          return db.ref('doctors').once('value').then(snap => {
-            const data = snap.val() || {};
-            const foundId = Object.keys(data).find(id =>
-              (data[id].email || '').toLowerCase() === email && data[id].active !== false
-            );
-            if (!foundId) {
-              errBox.textContent = 'This email is not registered as an active doctor.';
-              auth.signOut();
-              return;
-            }
-            const d = data[foundId];
-            currentDoctor = {
-              id: foundId,
-              email,
-              name: d.name || 'Doctor',
-              specialty: d.specialty || 'General Medicine',
-              fee: Number(d.fee || 0)
-            };
-            errBox.textContent = '';
-            document.getElementById('doctorPassword').value = '';
-            document.getElementById('doctorSubtitle').textContent = 'Logged in as ' + currentDoctor.name;
-            document.getElementById('doctorLogin').style.display = 'none';
-            document.getElementById('doctorDashboard').style.display = 'block';
-            loadDoctorSettings();
-            listenBookings(currentDoctor.id);
-          });
-        })
-        .catch(err => {
-          errBox.textContent = 'Login failed: ' + err.message;
-        });
-    }
-
-    function logoutDoctor() {
-      auth.signOut();
-      currentDoctor = null;
-      document.getElementById('doctorSubtitle').textContent = 'Secure login with your doctor email';
-      document.getElementById('doctorDashboard').style.display = 'none';
-      document.getElementById('doctorLogin').style.display = 'block';
-      document.getElementById('doctorEmail').value = '';
-      document.getElementById('doctorPassword').value = '';
-      document.getElementById('loginError').textContent = '';
-      document.getElementById('bookingList').innerHTML = '';
-    }
-
-    function loadDoctorSettings() {
-      if (!currentDoctor) return;
-      db.ref('doctors/' + currentDoctor.id).once('value', snap => {
-        const data = snap.val() || {};
-        const savedPayout = document.getElementById('payoutSaved');
-        if (data.payoutNumber) {
-          savedPayout.style.display = 'block';
-          savedPayout.textContent = 'Saved payout number: ' + data.payoutNumber;
-          document.getElementById('doctorPayoutNumber').value = data.payoutNumber;
-        } else {
-          savedPayout.style.display = 'none';
-        }
-        const savedWa = document.getElementById('waSaved');
-        if (data.whatsappNumber) {
-          savedWa.style.display = 'block';
-          savedWa.textContent = 'Saved WhatsApp number: ' + data.whatsappNumber;
-          document.getElementById('doctorWhatsAppNumber').value = data.whatsappNumber;
-        } else {
-          savedWa.style.display = 'none';
-        }
-      });
-    }
-
-    function savePayoutNumber() {
-      const num = document.getElementById('doctorPayoutNumber').value.trim();
-      if (!num || num.length < 10) return alert('Enter a valid Mobile Money number');
-      db.ref('doctors/' + currentDoctor.id + '/payoutNumber').set(num)
-        .then(() => {
-          document.getElementById('payoutSaved').style.display = 'block';
-          document.getElementById('payoutSaved').textContent = 'Saved payout number: ' + num;
-        })
-        .catch(err => alert('Failed to save payout number: ' + err.message));
-    }
-
-    function saveWhatsAppNumber() {
-      const num = document.getElementById('doctorWhatsAppNumber').value.trim();
-      if (!num || num.length < 10) return alert('Enter a valid WhatsApp number (e.g. 256772123456)');
-      const normalized = normalizeWhatsApp(num);
-      db.ref('doctors/' + currentDoctor.id + '/whatsappNumber').set(normalized)
-        .then(() => {
-          document.getElementById('waSaved').style.display = 'block';
-          document.getElementById('waSaved').textContent = 'Saved WhatsApp number: ' + normalized;
-          document.getElementById('doctorWhatsAppNumber').value = normalized;
-        })
-        .catch(err => alert('Failed to save WhatsApp number: ' + err.message));
-    }
-
-    function statusBadge(status) {
-      if (status === 'paid' || status === 'confirmed' || status === 'delivered') {
-        return '<span class="status-badge status-paid">' + status.toUpperCase() + '</span>';
-      }
-      return '<span class="status-badge status-pending">PENDING</span>';
-    }
-
-    function listenBookings(doctorId) {
-      const list = document.getElementById('bookingList');
-      list.innerHTML = '<div class="empty-msg">Loading bookings...</div>';
-
-      db.ref('bookings/' + doctorId).once('value', snapshot => {
-        const data = snapshot.val();
-        if (!data) {
-          list.innerHTML = '<div class="empty-msg">No bookings yet for ' + currentDoctor.name + '.</div>';
-          return;
-        }
-        const bookings = Object.values(data).reverse();
-
-        list.innerHTML = bookings.map(b => {
-          const paid = b.paymentStatus === 'paid';
-          const action = paid
-            ? `<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>`
-            : `<div class="locked-box">🔒 Video room locked until Admin confirms payment (PAID).</div>`;
-          return `
-          <div class="booking-card">
-            <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
-            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            <p>Fee: ${b.fee.toLocaleString()} UGX</p>
-            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-            <p>Time: ${b.time}</p>
-            ${action}
-          </div>
-        `;
-        }).join('');
-      }).catch(err => {
-        list.innerHTML = '<div class="empty-msg">Database read error: ' + err.message + '</div>';
-      });
-    }
-
-    function loginAdmin() {
-      const email = document.getElementById('adminEmail').value.trim().toLowerCase();
-      const password = document.getElementById('adminPassword').value;
-      const errBox = document.getElementById('adminLoginError');
-      errBox.textContent = 'Logging in...';
-
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        errBox.textContent = 'Only the site owner email can access Admin.';
-        return;
-      }
-
-      auth.signInWithEmailAndPassword(email, password)
-        .then(cred => {
-          adminUser = cred.user;
-          errBox.textContent = '';
-          document.getElementById('adminPassword').value = '';
-          document.getElementById('adminSubtitle').textContent = 'Logged in as Owner (' + email + ')';
-          document.getElementById('adminLogin').style.display = 'none';
-          document.getElementById('adminDashboard').style.display = 'block';
-          loadAdminDoctors();
-          loadAdminMedicines();
-          listenAdminBookings();
-          listenAdminOrders();
-        })
-        .catch(err => {
-          errBox.textContent = 'Login failed: ' + err.message;
-        });
-    }
-
-    function logoutAdmin() {
-      auth.signOut();
-      adminUser = null;
-      document.getElementById('adminSubtitle').textContent = 'Login with owner email to manage doctors, products & orders';
-      document.getElementById('adminDashboard').style.display = 'none';
-      document.getElementById('adminLogin').style.display = 'block';
-      document.getElementById('adminEmail').value = '';
-      document.getElementById('adminPassword').value = '';
-      document.getElementById('adminLoginError').textContent = '';
-      document.getElementById('adminList').innerHTML = '';
-      document.getElementById('doctorAdminList').innerHTML = '';
-      document.getElementById('medicineAdminList').innerHTML = '';
-      document.getElementById('orderAdminList').innerHTML = '';
-    }
-
-    function makeMeAdmin() {
-      if (!adminUser) return alert('Login first with owner email.');
-      const uid = adminUser.uid;
-      db.ref('admins/' + uid).set(true)
-        .then(() => {
-          document.getElementById('makeAdminMsg').style.color = '#16a34a';
-          document.getElementById('makeAdminMsg').textContent = 'Admin UID saved: ' + uid;
-        })
-        .catch(err => {
-          document.getElementById('makeAdminMsg').style.color = '#dc2626';
-          document.getElementById('makeAdminMsg').textContent = 'Failed: ' + err.message;
-        });
-    }
-
-    function toggleAdminDoctors() {
-      const sec = document.getElementById('adminDoctorsSection');
-      const btn = document.getElementById('toggleDoctorsBtn');
-      if (sec.style.display === 'none') {
-        sec.style.display = 'block';
-        btn.textContent = 'Hide Doctors';
-      } else {
-        sec.style.display = 'none';
-        btn.textContent = 'Show Doctors';
-      }
-    }
-
-    function loadAdminDoctors() {
-      const box = document.getElementById('doctorAdminList');
-      box.innerHTML = '<div class="empty-msg">Loading doctors...</div>';
-
-      db.ref('doctors').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminDoctorsCache = Object.keys(data).map(id => ({
-          id,
-          ...data[id],
-          active: data[id].active !== false
-        }));
-
-        if (!adminDoctorsCache.length) {
-          box.innerHTML = '<div class="empty-msg">No doctors yet. Add one above.</div>';
-          return;
-        }
-
-        box.innerHTML = adminDoctorsCache.map(d => `
-          <div class="booking-card">
-            <h3>${d.name} ${d.active ? '' : '<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
-            <p>${d.specialty} · ${Number(d.fee || 0).toLocaleString()} UGX</p>
-            <p>Email: ${d.email || 'N/A'}</p>
-            <p>ID: <b>${d.id}</b></p>
-            <button class="action-btn" onclick="toggleDoctorActive('${d.id}', ${!d.active})">${d.active ? 'Deactivate' : 'Activate'}</button>
-            <button class="action-btn red" onclick="deleteDoctor('${d.id}')">Delete Doctor</button>
-          </div>
-        `).join('');
-      }).catch(err => {
-        box.innerHTML = '<div class="empty-msg">Failed to load doctors: ' + err.message + '</div>';
-      });
-    }
-
-    function addDoctor() {
-      const name = document.getElementById('newDocName').value.trim();
-      const specialty = document.getElementById('newDocSpecialty').value.trim();
-      const fee = Number(document.getElementById('newDocFee').value);
-      const email = document.getElementById('newDocEmail').value.trim().toLowerCase();
-
-      if (!name || !specialty || !fee || !email) {
-        return alert('Please fill all doctor fields (name, specialty, fee, email).');
-      }
-
-      const newRef = db.ref('doctors').push();
-      newRef.set({ name, specialty, fee, email, active: true })
-        .then(() => {
-          document.getElementById('newDocName').value = '';
-          document.getElementById('newDocSpecialty').value = '';
-          document.getElementById('newDocFee').value = '';
-          document.getElementById('newDocEmail').value = '';
-          alert('Doctor added. Remember to also create their login in Firebase Authentication with email: ' + email);
-          loadAdminDoctors();
-        })
-        .catch(err => alert('Failed to add doctor: ' + err.message));
-    }
-
-    function toggleDoctorActive(id, active) {
-      db.ref('doctors/' + id).update({ active }).then(() => loadAdminDoctors())
-        .catch(err => alert('Failed: ' + err.message));
-    }
-
-    function deleteDoctor(id) {
-      if (!confirm('Delete this doctor permanently? Their bookings will remain.')) return;
-      db.ref('doctors/' + id).remove().then(() => loadAdminDoctors())
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    function loadAdminMedicines() {
-      const box = document.getElementById('medicineAdminList');
-      box.innerHTML = '<div class="empty-msg">Loading products...</div>';
-
-      db.ref('medicines').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminMedicinesCache = Object.keys(data).map(id => ({
-          id,
-          ...data[id],
-          active: data[id].active !== false
-        }));
-
-        if (!adminMedicinesCache.length) {
-          box.innerHTML = '<div class="empty-msg">No products yet. Add one above.</div>';
-          return;
-        }
-
-        box.innerHTML = adminMedicinesCache.map(m => `
-          <div class="booking-card">
-            <h3>${m.name} ${m.active ? '' : '<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
-            <p>${m.description || ''}</p>
-            <p>${Number(m.price || 0).toLocaleString()} UGX · Commission: ${Number(m.commissionPercent || 20)}%</p>
-            <p>Supplier: ${m.supplierPhone || 'N/A'}</p>
-            <button class="action-btn" onclick="toggleMedicineActive('${m.id}', ${!m.active})">${m.active ? 'Deactivate' : 'Activate'}</button>
-            <button class="action-btn red" onclick="deleteMedicine('${m.id}')">Delete Product</button>
-          </div>
-        `).join('');
-      }).catch(err => {
-        box.innerHTML = '<div class="empty-msg">Failed to load products: ' + err.message + '</div>';
-      });
-    }
-
-    function addMedicine() {
-      const name = document.getElementById('newMedName').value.trim();
-      const description = document.getElementById('newMedDesc').value.trim();
-      const price = Number(document.getElementById('newMedPrice').value);
-      const image = document.getElementById('newMedImage').value.trim();
-      const commissionPercent = Number(document.getElementById('newMedCommission').value) || 20;
-      const supplierPhone = normalizeWhatsApp(document.getElementById('newMedSupplier').value.trim());
-
-      if (!name || !price) return alert('Product name and price are required.');
-
-      db.ref('medicines').push({
-        name,
-        description,
-        price,
-        image,
-        commissionPercent,
-        supplierPhone,
-        active: true
-      }).then(() => {
-        document.getElementById('newMedName').value = '';
-        document.getElementById('newMedDesc').value = '';
-        document.getElementById('newMedPrice').value = '';
-        document.getElementById('newMedImage').value = '';
-        document.getElementById('newMedCommission').value = '';
-        document.getElementById('newMedSupplier').value = '';
-        loadAdminMedicines();
-      }).catch(err => alert('Failed to add product: ' + err.message));
-    }
-
-    function toggleMedicineActive(id, active) {
-      db.ref('medicines/' + id).update({ active }).then(() => loadAdminMedicines())
-        .catch(err => alert('Failed: ' + err.message));
-    }
-
-    function deleteMedicine(id) {
-      if (!confirm('Delete this product permanently?')) return;
-      db.ref('medicines/' + id).remove().then(() => loadAdminMedicines())
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    // ===== FIXED listenAdminOrders (uses o consistently) =====
-    function listenAdminOrders() {
-      const list = document.getElementById('orderAdminList');
-      list.innerHTML = '<div class="empty-msg">Loading orders...</div>';
-
-      db.ref('orders').once('value').then(snap => {
-        const data = snap.val() || {};
-        adminOrdersCache = Object.keys(data).map(id => ({ id, ...data[id] }));
-
-        if (!adminOrdersCache.length) {
-          list.innerHTML = '<div class="empty-msg">No orders yet.</div>';
-          document.getElementById('adminOrderSummary').innerHTML = '';
-          return;
-        }
-
-        adminOrdersCache.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
-
-        const pending = adminOrdersCache.filter(o => o.status !== 'paid' && o.status !== 'delivered').length;
-        const paid = adminOrdersCache.filter(o => o.status === 'paid' || o.status === 'delivered').length;
-
-        document.getElementById('adminOrderSummary').innerHTML = `
-          <div>Pending: ${pending}</div>
-          <div>Paid: ${paid}</div>
-        `;
-
-        list.innerHTML = adminOrdersCache.map((o, idx) => {
-          const waUrl = o.supplierPhone
-            ? 'https://wa.me/' + o.supplierPhone + '?text=' + encodeURIComponent(
-                `New order #${o.orderCode}\nProduct: ${o.productName}\nCustomer: ${o.customerName} (${o.customerPhone})\nAddress: ${o.address}\nPrice: ${Number(o.price||0).toLocaleString()} UGX\nSupplier payout: ${Number(o.supplierPayout||0).toLocaleString()} UGX`
-              )
-            : '#';
-          return `
-          <div class="booking-card">
-            <h3>${o.productName} ${statusBadge(o.status || 'pending')}</h3>
-            <p>Customer: <b>${o.customerName}</b> (${o.customerPhone})</p>
-            <p>Address: ${o.address || 'Not provided'}</p>
-            <p>Order #${o.orderCode} · ${Number(o.price||0).toLocaleString()} UGX</p>
-            <div class="commission-box">
-              <div>Price:<br>${Number(o.price||0).toLocaleString()} UGX</div>
-              <div style="color:#16a34a;">Your Commission (${o.commissionPercent||20}%):<br>${Number(o.commission||0).toLocaleString()} UGX</div>
-              <div style="color:#2563eb;">Supplier Payout:<br>${Number(o.supplierPayout||0).toLocaleString()} UGX</div>
-            </div>
-            <p style="margin-top:6px;">Time: ${o.time}</p>
-            ${o.status !== 'paid' && o.status !== 'delivered' ? `<button class="action-btn green" onclick="markOrderPaid(${idx})">Mark Paid</button>` : ''}
-  ${o.status !== 'delivered' ? `<button class="action-btn" onclick="markOrderDelivered(${idx})">Mark Delivered</button>` : '<span class="status-badge status-paid">DELIVERED</span>'}
-            ${o.supplierPhone ? `<a class="action-btn whatsapp" style="text-decoration:none; display:inline-block;" href="${waUrl}" target="_blank" rel="noopener">Contact Supplier on WhatsApp</a>` : ''}
-            <button class="action-btn red" onclick="deleteOrder(${idx})">Delete Order</button>
-          </div>
-        `;
-        }).join('');
-      }).catch(err => {
-        list.innerHTML = '<div class="empty-msg">Failed to load orders: ' + err.message + '</div>';
-      });
-    }
-
-    function markOrderPaid(idx) {
-      const o = adminOrdersCache[idx];
-      if (!o) return;
-      db.ref('orders/' + o.id).update({ status: 'paid' }).then(() => listenAdminOrders());
-    }
-
-    function markOrderDelivered(idx) {
-      const o = adminOrdersCache[idx];
-      if (!o) return;
-      db.ref('orders/' + o.id).update({ status: 'delivered' }).then(() => listenAdminOrders());
-    }
-
-    function deleteOrder(idx) {
-      const o = adminOrdersCache[idx];
-      if (!o) return;
-      if (!confirm('Delete this order permanently?')) return;
-      db.ref('orders/' + o.id).remove().then(() => listenAdminOrders());
-    }
-
-    let adminBookingsCache = [];
-
-    function listenAdminBookings() {
-      const list = document.getElementById('adminList');
-      list.innerHTML = '<div class="empty-msg">Loading all bookings...</div>';
-
-      Promise.all([
-        db.ref('bookings').once('value'),
-        db.ref('doctors').once('value')
-      ]).then(([bookingsSnap, doctorsSnap]) => {
-        const data = bookingsSnap.val();
-        const docData = doctorsSnap.val() || {};
-
-        if (!data) {
-          list.innerHTML = '<div class="empty-msg">No bookings in database yet.</div>';
-          document.getElementById('adminSummary').innerHTML = '';
-          return;
-        }
-
-        let all = [];
-        Object.keys(data).forEach(docId => {
-          const group = data[docId];
-          if (group && typeof group === 'object') {
-            Object.keys(group).forEach(key => {
-              const b = group[key];
-              if (b && b.patientName) {
-                b._path = 'bookings/' + docId + '/' + key;
-                b._payoutNumber = (docData[docId] && docData[docId].payoutNumber) || '';
-                b._whatsappNumber = (docData[docId] && docData[docId].whatsappNumber) || '';
-                all.push(b);
-              }
-            });
-          }
-        });
-
-        all.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
-        adminBookingsCache = all;
-
-        const pendingCount = all.filter(b => b.paymentStatus !== 'paid').length;
-        const paidCount = all.filter(b => b.paymentStatus === 'paid').length;
-        const payoutSentCount = all.filter(b => b.payoutStatus === 'sent').length;
-
-        document.getElementById('adminSummary').innerHTML = `
-          <div>Pending: ${pendingCount}</div>
-          <div>Paid: ${paidCount}</div>
-          <div>Payout Sent: ${payoutSentCount}</div>
-        `;
-
-        list.innerHTML = all.map((b, idx) => {
-          const waUrl = b._whatsappNumber
-            ? 'https://wa.me/' + b._whatsappNumber + '?text=' + buildWhatsAppMessage(b)
-            : '#';
-          return `
-          <div class="booking-card">
-            <h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
-            <p>Doctor: <b>${b.doctorName}</b></p>
-            <p>Booking Code: <b>${b.bookingCode || 'N/A'}</b></p>
-            <div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId || 'N/A'}</div>
-            ${b._payoutNumber ? `<div class="payout-box"><b>Doctor Payout Number:</b> ${b._payoutNumber}</div>` : '<div class="payout-box">Doctor payout number not set</div>'}
-            ${b.symptoms && b.symptoms !== 'Not provided' ? `<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>` : ''}
-            <div class="commission-box">
-              <div>Total Paid:<br>${b.fee.toLocaleString()} UGX</div>
-              <div style="color:#16a34a;">Owner (${COMMISSION_PERCENT}%):<br>${(b.commission || 0).toLocaleString()} UGX</div>
-              <div style="color:#2563eb;">Doctor Payout:<br>${(b.doctorPayout || 0).toLocaleString()} UGX</div>
-            </div>
-            <p style="margin-top:6px;">Time: ${b.time}</p>
-            ${b.paymentStatus !== 'paid' ? `<button class="action-btn green" onclick="markPaid(${idx})">Mark Paid</button>` : ''}
-            ${b.payoutStatus !== 'sent' ? `<button class="action-btn" onclick="markPayoutSent(${idx})">Mark Payout Sent</button>` : '<span class="status-badge status-payout">PAYOUT SENT</span>'}
-            ${b._whatsappNumber ? `<a class="action-btn whatsapp" style="text-decoration:none; display:inline-block;" href="${waUrl}" target="_blank" rel="noopener">Notify Doctor on WhatsApp</a>` : ''}
-            <button class="action-btn red" onclick="deleteBooking(${idx})">Delete</button>
-          </div>
-        `;
-        }).join('');
-      }).catch(err => {
-        list.innerHTML = '<div class="empty-msg">Database error: ' + err.message + '</div>';
-      });
-    }
-
-    function markPaid(idx) {
-      const b = adminBookingsCache[idx];
-      if (!b || !b._path) return;
-      const phoneLast9 = normalizePhone(b.phone).slice(-9);
-      const lookupKey = phoneLast9 + '_' + (b.bookingCode || '');
-      Promise.all([
-        db.ref(b._path).update({ paymentStatus: 'paid' }),
-        db.ref('publicLookup/' + lookupKey).update({ paymentStatus: 'paid' })
-      ]).then(() => listenAdminBookings());
-    }
-
-    function markPayoutSent(idx) {
-      const b = adminBookingsCache[idx];
-      if (!b || !b._path) return;
-      db.ref(b._path).update({ payoutStatus: 'sent' }).then(() => listenAdminBookings());
-    }
-
-    function deleteBooking(idx) {
-      const b = adminBookingsCache[idx];
-      if (!b || !b._path) return;
-      if (!confirm('Delete this booking permanently?')) return;
-
-      const phoneLast9 = normalizePhone(b.phone).slice(-9);
-      const lookupKey = phoneLast9 + '_' + (b.bookingCode || '');
-
-      Promise.all([
-        db.ref(b._path).remove(),
-        db.ref('publicLookup/' + lookupKey).remove().catch(() => {})
-      ]).then(() => listenAdminBookings())
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    function deleteAllBookings() {
-      if (!confirm('Delete ALL doctor bookings permanently? This cannot be undone.')) return;
-      if (!confirm('Are you absolutely sure? Press OK to delete all bookings.')) return;
-
-      db.ref('bookings').once('value').then(snap => {
-        const data = snap.val() || {};
-        const tasks = [];
-        Object.keys(data).forEach(docId => {
-          const group = data[docId];
-          if (group && typeof group === 'object') {
-            Object.keys(group).forEach(key => {
-              tasks.push(db.ref('bookings/' + docId + '/' + key).remove());
-            });
-          }
-        });
-        tasks.push(db.ref('publicLookup').remove());
-        return Promise.all(tasks);
-      }).then(() => {
-        alert('All bookings deleted.');
-        listenAdminBookings();
-      }).catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    function deleteAllOrders() {
-      if (!confirm('Delete ALL product orders permanently? This cannot be undone.')) return;
-      if (!confirm('Are you absolutely sure? Press OK to delete all orders.')) return;
-
-      db.ref('orders').remove()
-        .then(() => {
-          alert('All orders deleted.');
-          listenAdminOrders();
-        })
-        .catch(err => alert('Delete failed: ' + err.message));
-    }
-
-    function injectProductJsonLd() {
-      db.ref('medicines').once('value').then(snap => {
-        const data = snap.val() || {};
-        const base = 'https://penfieldfrank-cloud.github.io/ask-a-doctor/';
-        const items = Object.keys(data)
-          .filter(id => data[id] && data[id].active !== false)
-          .map(id => ({
-            "@type": "Product",
-            "name": data[id].name || 'Product',
-            "image": data[id].image || (base + 'logo.png'),
-            "description": data[id].description || '',
-            "sku": id,
-            "brand": { "@type": "Brand", "name": "Ask a Doctor Uganda" },
-            "offers": {
-              "@type": "Offer",
-              "url": base,
-              "priceCurrency": "UGX",
-              "price": String(Number(data[id].price || 0)),
-              "availability": "https://schema.org/InStock",
-              "seller": { "@type": "Organization", "name": "Ask a Doctor Uganda" }
-            }
-          }));
-
-        if (!items.length) return;
-
-        const script = document.createElement('script');
-        script.type = 'application/ld+json';
-        script.textContent = JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": items
-        });
-        document.head.appendChild(script);
-      });
-    }
-
-    initPaymentNumbers();
-    loadDoctorsFromFirebase();
-    loadMedicinesFromFirebase();
-    injectProductJsonLd();
-  </script>
+<div class="top-bar">
+<button id="btnPatient" class="active" onclick="switchView('patient')">Patient</button>
+<button id="btnDoctor" onclick="switchView('doctor')">Doctor</button>
+<button id="btnAdmin" onclick="switchView('admin')">Admin</button>
+</div>
+
+<div id="patientView">
+<header><h1>Ask a Doctor</h1><p>Consult doctors · Order medicines & supplements</p></header>
+
+<div class="find-box">
+<h2>Find My Booking</h2>
+<input id="findPhone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
+<input id="findCode" placeholder="4-digit booking code" maxlength="4" inputmode="numeric">
+<button onclick="findMyBooking()">Find My Booking</button>
+<div id="findResult"></div>
+</div>
+
+<h2 style="margin:16px 0 10px;font-size:18px;color:#1e293b">Doctors</h2>
+<div id="doctorList"></div>
+
+<h2 style="margin:20px 0 10px;font-size:18px;color:#1e293b">Pharmacy & Supplements</h2>
+<div class="search-box">
+<input id="medicineSearch" placeholder="Search products (e.g. vitamin, omega, ginseng...)" oninput="renderMedicines()">
+</div>
+<div id="medicineList"></div>
+
+<div class="modal-bg" id="payModal">
+<div class="modal">
+<h2>Pay <span id="payFee"></span> UGX</h2>
+<p class="sub">Doctor: <b id="payDoctor"></b></p>
+<div class="momo-box">
+<h3>Step 1: Send Mobile Money</h3>
+<p>Send <span class="amount-big" id="momoAmount"></span> UGX to:</p>
+<p><strong>MTN:</strong> <span id="mtnNumDisplay"></span><button class="copy-btn" onclick="copyMtnNumber()">Copy</button></p>
+<p id="airtelRow"><strong>Airtel:</strong> <span id="airtelNumDisplay"></span></p>
+<div class="momo-steps">
+<b>How to send via MTN Uganda:</b>
+<ol>
+<li>Dial <b>*165#</b> on your phone</li>
+<li>Choose <b>Send Money</b></li>
+<li>Enter the number above and the exact amount</li>
+<li>Confirm with your MTN MoMo PIN</li>
+<li>Copy the <b>Transaction ID</b> from the SMS you receive</li>
+</ol>
+</div>
+</div>
+<p class="sub" style="margin-top:8px">Step 2: Enter your details & Mobile Money Transaction ID:</p>
+<input id="patientName" placeholder="Your full name">
+<input id="phone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
+<input id="txnId" placeholder="Mobile Money Transaction ID / Receipt No." style="text-transform:uppercase">
+<textarea id="symptoms" placeholder="Briefly describe your symptoms (optional)"></textarea>
+<button class="pay-btn" onclick="submitManualPayment()">Confirm Payment</button>
+<button class="cancel" onclick="closeModal()">Cancel</button>
+<p id="payMsg" style="color:#dc2626;font-size:13px;text-align:center;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="modal-bg" id="orderModal">
+<div class="modal">
+<h2>Order <span id="orderMedName"></span></h2>
+<p class="sub">Price: <b id="orderMedPrice"></b> UGX</p>
+<input id="orderName" placeholder="Your full name">
+<input id="orderPhone" placeholder="Your phone number (e.g. 0772123456)" type="tel">
+<textarea id="orderAddress" placeholder="Delivery address / area (optional)"></textarea>
+<div class="momo-box">
+<h3>Pay via Mobile Money</h3>
+<p>Send <b id="orderPayAmount"></b> UGX to MTN <b>0791595961</b></p>
+<p>After payment, we will contact you and arrange delivery.</p>
+</div>
+<button class="pay-btn" onclick="submitOrder()">Confirm Order</button>
+<button class="cancel" onclick="closeOrderModal()">Cancel</button>
+<p id="orderMsg" style="color:#dc2626;font-size:13px;text-align:center;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="success" id="successBox">
+<div class="check">✓</div>
+<h2>Booking Submitted</h2>
+<p>Save your <b>4-digit booking code</b> — you need it with your phone number to find your booking later:</p>
+<div class="booking-code-big" id="successCode">----</div>
+<p><span id="successDoctor"></span> will see you shortly.</p>
+<div class="notify-note">After we confirm your payment, we will notify the doctor. Please wait for the doctor to join the video room.</div>
+<br>
+<a id="consultLink" class="join-btn" href="#" target="_blank" rel="noopener">Join Video Consultation</a>
+<button class="book-again" onclick="resetApp()">Book Another</button>
+</div>
+
+<div class="success" id="orderSuccessBox">
+<div class="check">✓</div>
+<h2>Order Received</h2>
+<p id="orderSuccessText"></p>
+<div class="notify-note" id="orderSuccessNote"></div>
+<button class="book-again" onclick="resetOrder()">Place Another Order</button>
+</div>
+
+<div class="info-section">
+<h2>How It Works</h2>
+<ol>
+<li><strong>Choose a doctor</strong> — Select a doctor based on specialty and consultation fee in UGX.</li>
+<li><strong>Send Mobile Money</strong> — Send the fee via MTN Mobile Money to the number shown.</li>
+<li><strong>Enter Transaction ID</strong> — Enter your Mobile Money receipt ID and describe your symptoms.</li>
+<li><strong>Join video consultation</strong> — Tap the link to join a secure live video call.</li>
+<li><strong>Order supplements</strong> — Pick products under Pharmacy & Supplements, pay via MTN, and we deliver.</li>
+</ol>
+</div>
+
+<div class="info-section">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item"><h3>How much does an online doctor consultation cost in Uganda?</h3><p>Consultation fees range from 15,000 UGX to 55,000 UGX depending on the doctor's specialty.</p></div>
+<div class="faq-item"><h3>How do I pay?</h3><p>Send MTN Mobile Money to the number shown, then enter your Transaction ID.</p></div>
+<div class="faq-item"><h3>Can I order supplements?</h3><p>Yes. Order vitamins and supplements on this site — pay with MTN and we deliver in Kampala.</p></div>
+<div class="faq-item"><h3>Are supplements a substitute for medicine?</h3><p>No. Always consult a doctor before taking any supplement, especially if pregnant, breastfeeding, or on medication.</p></div>
+</div>
+</div>
+
+<div id="doctorView">
+<header><h1>Doctor Dashboard</h1><p id="doctorSubtitle">Secure login with your doctor email</p></header>
+<div id="doctorLogin" class="login-box">
+<input id="doctorEmail" type="email" placeholder="Doctor email">
+<input id="doctorPassword" type="password" placeholder="Password">
+<button onclick="loginDoctor()">Login</button>
+<p id="loginError"></p>
+</div>
+<div id="doctorDashboard" style="display:none">
+<div class="payout-form">
+<div id="payoutSaved" class="payout-saved" style="display:none"></div>
+<input id="doctorPayoutNumber" placeholder="Your MTN/Airtel payout number (e.g. 0772...)">
+<button onclick="savePayoutNumber()">Save Payout Number</button>
+<br><br>
+<div id="waSaved" class="payout-saved" style="display:none"></div>
+<input id="doctorWhatsAppNumber" placeholder="Your WhatsApp number (e.g. 256772...)">
+<button onclick="saveWhatsAppNumber()">Save WhatsApp Number</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<button onclick="listenBookings(currentDoctor.id)" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer">Refresh</button>
+<button onclick="logoutDoctor()" style="background:#e2e8f0;border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer">Logout</button>
+</div>
+<div id="bookingList"></div>
+</div>
+</div>
+
+<div id="adminView">
+<header><h1>Admin / Owner Dashboard</h1><p id="adminSubtitle">Login with owner email to manage doctors, products & orders</p></header>
+<div id="adminLogin" class="login-box">
+<input id="adminEmail" type="email" placeholder="Owner email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button onclick="loginAdmin()">Login</button>
+<p id="adminLoginError"></p>
+</div>
+<div id="adminDashboard" style="display:none">
+<div class="payout-form">
+<h3 style="margin-bottom:8px;font-size:15px">Make Me Admin (one-time setup)</h3>
+<button onclick="makeMeAdmin()" style="background:#16a34a">Make me Admin</button>
+<p id="makeAdminMsg" style="font-size:13px;margin-top:6px"></p>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button onclick="toggleAdminDoctors()" id="toggleDoctorsBtn" style="background:#2563eb;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Show Doctors</button>
+</div>
+
+<div id="adminDoctorsSection" style="display:none">
+<div class="payout-form">
+<h3 style="margin-bottom:8px;font-size:15px">Add New Doctor</h3>
+<input id="newDocName" placeholder="Full name (e.g. Dr. John Doe)">
+<input id="newDocSpecialty" placeholder="Specialty (e.g. General Medicine)">
+<input id="newDocFee" type="number" placeholder="Fee in UGX (e.g. 15000)">
+<input id="newDocEmail" type="email" placeholder="Login email (must exist in Firebase Auth)">
+<button onclick="addDoctor()">Add Doctor</button>
+</div>
+<h3 style="margin:12px 0 8px;font-size:15px">Manage Doctors</h3>
+<div id="doctorAdminList"></div>
+</div>
+
+<h3 style="margin:16px 0 8px;font-size:15px">Add Product (Medicine / Supplement)</h3>
+<div class="payout-form">
+<input id="newMedName" placeholder="Product name (e.g. Osavi Vitamin B12 60 caps)">
+<input id="newMedDesc" placeholder="Short description">
+<input id="newMedPrice" type="number" placeholder="Price in UGX">
+<input id="newMedImage" placeholder="Image URL (e.g. https://.../b12.jpg)">
+<input id="newMedCommission" type="number" placeholder="Commission % (e.g. 20)">
+<input id="newMedSupplier" placeholder="Supplier WhatsApp number (e.g. 256757513598)">
+<button onclick="addMedicine()">Add Product</button>
+</div>
+
+<h3 style="margin:12px 0 8px;font-size:15px">Manage Products</h3>
+<div id="medicineAdminList"></div>
+
+<h3 style="margin:16px 0 8px;font-size:15px">Product Orders</h3>
+<div class="summary-box" id="adminOrderSummary"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<button onclick="listenAdminOrders()" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer">Refresh Orders</button>
+</div>
+<div id="orderAdminList"></div>
+
+<h3 style="margin:16px 0 8px;font-size:15px">Doctor Bookings</h3>
+<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+<button onclick="deleteAllBookings()" class="action-btn red">Delete All Bookings</button>
+<button onclick="deleteAllOrders()" class="action-btn red">Delete All Orders</button>
+</div>
+<div class="summary-box" id="adminSummary"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<button onclick="listenAdminBookings()" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer">Refresh Bookings</button>
+<button onclick="logoutAdmin()" style="background:#e2e8f0;border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer">Logout</button>
+</div>
+<div id="adminList"></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyDncSRxwZ34Vv-H7u58Wvp7WtraBwZYNkY",
+authDomain:"ask-a-doctor-78cae.firebaseapp.com",
+databaseURL:"https://ask-a-doctor-78cae-default-rtdb.firebaseio.com",
+projectId:"ask-a-doctor-78cae",
+storageBucket:"ask-a-doctor-78cae.firebasestorage.app",
+messagingSenderId:"175657742047",
+appId:"1:175657742047:web:0cc3a894a43afc4492836a",
+measurementId:"G-KH6W2XT1D2"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+const MTN_NUMBER="0791595961";
+const AIRTEL_NUMBER="";
+const COMMISSION_PERCENT=15;
+const ADMIN_EMAIL="penfieldfrank@gmail.com";
+
+let doctors=[],selectedDoctor=null,currentDoctor=null,adminUser=null,adminDoctorsCache=[];
+let medicines=[],selectedMedicine=null,adminMedicinesCache=[],adminOrdersCache=[],adminBookingsCache=[];
+
+function initPaymentNumbers(){
+document.getElementById('mtnNumDisplay').textContent=MTN_NUMBER||'Not available';
+const airtelDisplay=document.getElementById('airtelNumDisplay');
+const airtelRow=document.getElementById('airtelRow');
+if(AIRTEL_NUMBER){airtelDisplay.textContent=AIRTEL_NUMBER}else{airtelRow.style.display='none'}
+}
+function copyMtnNumber(){
+navigator.clipboard.writeText(MTN_NUMBER).then(()=>alert('MTN number copied: '+MTN_NUMBER)).catch(()=>alert('Could not copy automatically. Number is: '+MTN_NUMBER))
+}
+function loadDoctorsFromFirebase(){
+db.ref('doctors').once('value').then(snap=>{
+const data=snap.val()||{};
+doctors=Object.keys(data).filter(id=>data[id]&&data[id].active!==false).map(id=>({
+id,email:(data[id].email||'').toLowerCase(),name:data[id].name||'Doctor',specialty:data[id].specialty||'General Medicine',fee:Number(data[id].fee||0),photo:data[id].photo||''
+}));
+renderDoctors()
+}).catch(err=>{document.getElementById('doctorList').innerHTML='<div class="empty-msg">Failed to load doctors: '+err.message+'</div>'})
+}
+function switchView(view){
+document.getElementById('patientView').style.display=view==='patient'?'block':'none';
+document.getElementById('doctorView').style.display=view==='doctor'?'block':'none';
+document.getElementById('adminView').style.display=view==='admin'?'block':'none';
+document.getElementById('btnPatient').classList.toggle('active',view==='patient');
+document.getElementById('btnDoctor').classList.toggle('active',view==='doctor');
+document.getElementById('btnAdmin').classList.toggle('active',view==='admin');
+if(view==='patient'){loadDoctorsFromFirebase();loadMedicinesFromFirebase()}
+if(view==='doctor'){
+if(currentDoctor){document.getElementById('doctorLogin').style.display='none';document.getElementById('doctorDashboard').style.display='block';loadDoctorSettings();listenBookings(currentDoctor.id)}
+else{document.getElementById('doctorLogin').style.display='block';document.getElementById('doctorDashboard').style.display='none'}
+}
+if(view==='admin'){
+if(adminUser){document.getElementById('adminLogin').style.display='none';document.getElementById('adminDashboard').style.display='block';loadAdminDoctors();loadAdminMedicines();listenAdminBookings();listenAdminOrders()}
+else{document.getElementById('adminLogin').style.display='block';document.getElementById('adminDashboard').style.display='none'}
+}
+}
+function renderDoctors(){
+const list=document.getElementById('doctorList');
+if(!doctors.length){list.innerHTML='<div class="empty-msg">No doctors available right now.</div>';return}
+list.innerHTML=doctors.map(d=>`
+<div class="doctor-card">
+${d.photo?`<img src="${d.photo}" alt="${d.name}" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`:''}
+<div class="info" style="flex:1"><h3>${d.name}</h3><p>${d.specialty}</p><p class="fee">${d.fee.toLocaleString()} UGX</p></div>
+<button onclick="openPay('${d.id}')">Book</button>
+</div>`).join('')
+}
+function openPay(id){
+selectedDoctor=doctors.find(d=>d.id===id);if(!selectedDoctor)return;
+document.getElementById('payFee').textContent=selectedDoctor.fee.toLocaleString();
+document.getElementById('momoAmount').textContent=selectedDoctor.fee.toLocaleString();
+document.getElementById('payDoctor').textContent=selectedDoctor.name;
+document.getElementById('payModal').classList.add('show');
+document.getElementById('payMsg').textContent=''
+}
+function closeModal(){document.getElementById('payModal').classList.remove('show')}
+function normalizeWhatsApp(num){let clean=(num||'').replace(/\D/g,'');if(clean.startsWith('0'))clean='256'+clean.slice(1);return clean}
+function normalizePhone(phone){return(phone||'').replace(/\D/g,'')}
+function generateBookingCode(){return String(Math.floor(1000+Math.random()*9000))}
+
+function submitManualPayment(){
+const name=document.getElementById('patientName').value.trim();
+const phone=document.getElementById('phone').value.trim();
+const txnId=document.getElementById('txnId').value.trim().toUpperCase();
+const symptoms=document.getElementById('symptoms').value.trim();
+const payMsg=document.getElementById('payMsg');
+if(!name)return payMsg.textContent='Please enter your name';
+if(!phone||phone.length<10)return payMsg.textContent='Enter a valid phone number';
+if(!txnId||txnId.length<4)return payMsg.textContent='Please enter your Mobile Money Transaction ID';
+payMsg.style.color='#2563eb';payMsg.textContent='Saving your booking...';
+const roomName='AskDoctor-'+Math.random().toString(36).slice(2,8);
+const videoUrl='https://meet.jit.si/'+roomName+'#'+encodeURIComponent(name);
+const bookingCode=generateBookingCode();
+const phoneLast9=normalizePhone(phone).slice(-9);
+const lookupKey=phoneLast9+'_'+bookingCode;
+const bookingData={
+doctorId:selectedDoctor.id,doctorName:selectedDoctor.name,patientName:name,phone:normalizePhone(phone),txnId,
+symptoms:symptoms||'Not provided',fee:selectedDoctor.fee,
+commission:Math.round(selectedDoctor.fee*COMMISSION_PERCENT/100),
+doctorPayout:Math.round(selectedDoctor.fee*(100-COMMISSION_PERCENT)/100),
+paymentStatus:'pending_verification',payoutStatus:'not_sent',bookingCode,videoUrl,time:new Date().toLocaleString()
+};
+db.ref('bookings/'+selectedDoctor.id).push(bookingData).then(()=>{
+return db.ref('publicLookup/'+lookupKey).set({
+doctorId:selectedDoctor.id,doctorName:selectedDoctor.name,patientName:name,phone:phoneLast9,txnId,fee:selectedDoctor.fee,
+symptoms:symptoms||'Not provided',paymentStatus:'pending_verification',bookingCode,videoUrl,time:new Date().toLocaleString()
+})
+}).then(()=>{closeModal();showSuccess(bookingData,videoUrl)}).catch(err=>{payMsg.style.color='#dc2626';payMsg.textContent='Failed to save booking: '+err.message})
+}
+function buildWhatsAppMessage(b){
+return encodeURIComponent(`New booking for ${b.doctorName}\nPatient: ${b.patientName}\nPhone: ${b.phone}\nTxn ID: ${b.txnId}\nFee: ${b.fee.toLocaleString()} UGX\nSymptoms: ${b.symptoms}\nBooking Code: ${b.bookingCode}\nVideo room: ${b.videoUrl}`)
+}
+function showSuccess(bookingData,videoUrl){
+document.getElementById('successDoctor').textContent=selectedDoctor.name;
+document.getElementById('successCode').textContent=bookingData.bookingCode;
+const link=document.getElementById('consultLink');link.href=videoUrl;link.textContent='Join Video Consultation';
+document.getElementById('doctorList').style.display='none';
+document.getElementById('successBox').classList.add('show')
+}
+function resetApp(){
+document.getElementById('successBox').classList.remove('show');
+document.getElementById('doctorList').style.display='block';
+document.getElementById('patientName').value='';document.getElementById('phone').value='';document.getElementById('txnId').value='';document.getElementById('symptoms').value='';document.getElementById('payMsg').textContent=''
+}
+
+function loadMedicinesFromFirebase(){
+db.ref('medicines').once('value').then(snap=>{
+const data=snap.val()||{};
+medicines=Object.keys(data).filter(id=>data[id]&&data[id].active!==false).map(id=>({
+id,name:data[id].name||'Product',description:data[id].description||'',price:Number(data[id].price||0),image:data[id].image||'',
+commissionPercent:Number(data[id].commissionPercent||20),supplierPhone:data[id].supplierPhone||''
+}));
+renderMedicines()
+}).catch(err=>{document.getElementById('medicineList').innerHTML='<div class="empty-msg">Failed to load products: '+err.message+'</div>'})
+}
+function renderMedicines(){
+const list=document.getElementById('medicineList');
+const searchInput=document.getElementById('medicineSearch');
+const query=(searchInput?searchInput.value:'').toLowerCase().trim();
+const filtered=medicines.filter(m=>!query||(m.name||'').toLowerCase().includes(query)||(m.description||'').toLowerCase().includes(query));
+if(!filtered.length){list.innerHTML='<div class="empty-msg">'+(query?'No products match your search.':'No products listed yet.')+'</div>';return}
+list.innerHTML=filtered.map(m=>`
+<div class="doctor-card">
+${m.image?`<img src="${m.image}" alt="${m.name}" style="width:110px;height:110px;border-radius:10px;object-fit:cover">`:''}
+<div class="info" style="flex:1"><h3>${m.name}</h3><p>${m.description||''}</p><p class="fee">${m.price.toLocaleString()} UGX</p></div>
+<button onclick="openOrder('${m.id}')">Order</button>
+</div>`).join('')
+}
+function openOrder(id){
+selectedMedicine=medicines.find(m=>m.id===id);if(!selectedMedicine)return;
+document.getElementById('orderMedName').textContent=selectedMedicine.name;
+document.getElementById('orderMedPrice').textContent=selectedMedicine.price.toLocaleString();
+document.getElementById('orderPayAmount').textContent=selectedMedicine.price.toLocaleString();
+document.getElementById('orderModal').classList.add('show');
+document.getElementById('orderMsg').textContent=''
+}
+function closeOrderModal(){document.getElementById('orderModal').classList.remove('show')}
+function submitOrder(){
+const name=document.getElementById('orderName').value.trim();
+const phone=document.getElementById('orderPhone').value.trim();
+const address=document.getElementById('orderAddress').value.trim();
+const msg=document.getElementById('orderMsg');
+if(!name)return msg.textContent='Please enter your name';
+if(!phone||phone.length<10)return msg.textContent='Enter a valid phone number';
+msg.style.color='#2563eb';msg.textContent='Saving your order...';
+const orderCode=String(Math.floor(1000+Math.random()*9000));
+const orderData={
+productId:selectedMedicine.id,productName:selectedMedicine.name,customerName:name,customerPhone:normalizePhone(phone),
+address:address||'Not provided',price:selectedMedicine.price,commissionPercent:selectedMedicine.commissionPercent,
+commission:Math.round(selectedMedicine.price*selectedMedicine.commissionPercent/100),
+supplierPayout:Math.round(selectedMedicine.price*(100-selectedMedicine.commissionPercent)/100),
+supplierPhone:selectedMedicine.supplierPhone||'',status:'pending_payment',orderCode,time:new Date().toLocaleString()
+};
+db.ref('orders').push(orderData).then(()=>{
+closeOrderModal();
+document.getElementById('orderSuccessText').textContent='Order #'+orderCode+' for '+selectedMedicine.name+' ('+selectedMedicine.price.toLocaleString()+' UGX) received.';
+document.getElementById('orderSuccessNote').textContent='Send '+selectedMedicine.price.toLocaleString()+' UGX to MTN 0791595961. We will contact you on '+phone+' to confirm delivery.';
+document.getElementById('medicineList').style.display='none';
+document.getElementById('orderSuccessBox').classList.add('show')
+}).catch(err=>{msg.style.color='#dc2626';msg.textContent='Failed to save order: '+err.message})
+}
+function resetOrder(){
+document.getElementById('orderSuccessBox').classList.remove('show');
+document.getElementById('medicineList').style.display='block';
+document.getElementById('orderName').value='';document.getElementById('orderPhone').value='';document.getElementById('orderAddress').value=''
+}
+
+function findMyBooking(){
+const phoneRaw=document.getElementById('findPhone').value.trim();
+const codeRaw=document.getElementById('findCode').value.trim();
+const phone=normalizePhone(phoneRaw);const last9=phone.slice(-9);
+const result=document.getElementById('findResult');
+if(!last9||last9.length<9){result.innerHTML='<div class="empty-msg">Enter a valid phone number.</div>';return}
+if(!/^\d{4}$/.test(codeRaw)){result.innerHTML='<div class="empty-msg">Enter your 4-digit booking code.</div>';return}
+result.innerHTML='<div class="empty-msg">Searching...</div>';
+const lookupKey=last9+'_'+codeRaw;
+db.ref('publicLookup/'+lookupKey).once('value').then(snapshot=>{
+const b=snapshot.val();
+if(!b){result.innerHTML='<div class="empty-msg">No booking found. Check your phone number and 4-digit code.</div>';return}
+const paid=b.paymentStatus==='paid';
+const badge=paid?'<span class="status-badge status-paid">PAID</span>':'<span class="status-badge status-pending">PENDING</span>';
+const action=paid?`<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Video Consultation</a>`:'<div class="locked-box">Waiting for payment confirmation. Video room opens after Admin marks PAID.</div>';
+result.innerHTML=`
+<div class="booking-card">
+<h3>${b.patientName} ${badge}</h3>
+<p>Doctor: <b>${b.doctorName}</b></p>
+<div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId||'N/A'}</div>
+<p>Fee: ${b.fee.toLocaleString()} UGX</p>
+${b.symptoms&&b.symptoms!=='Not provided'?`<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>`:''}
+<p>Time: ${b.time}</p>
+${action}
+</div>`
+}).catch(err=>{result.innerHTML='<div class="empty-msg">Search error: '+err.message+'</div>'})
+}
+
+function loginDoctor(){
+const email=document.getElementById('doctorEmail').value.trim().toLowerCase();
+const password=document.getElementById('doctorPassword').value;
+const errBox=document.getElementById('loginError');
+errBox.textContent='Logging in...';
+auth.signInWithEmailAndPassword(email,password).then(cred=>{
+return db.ref('doctors').once('value').then(snap=>{
+const data=snap.val()||{};
+const foundId=Object.keys(data).find(id=>(data[id].email||'').toLowerCase()===email&&data[id].active!==false);
+if(!foundId){errBox.textContent='This email is not registered as an active doctor.';auth.signOut();return}
+const d=data[foundId];
+currentDoctor={id:foundId,email,name:d.name||'Doctor',specialty:d.specialty||'General Medicine',fee:Number(d.fee||0)};
+errBox.textContent='';
+document.getElementById('doctorPassword').value='';
+document.getElementById('doctorSubtitle').textContent='Logged in as '+currentDoctor.name;
+document.getElementById('doctorLogin').style.display='none';
+document.getElementById('doctorDashboard').style.display='block';
+loadDoctorSettings();listenBookings(currentDoctor.id)
+})
+}).catch(err=>{errBox.textContent='Login failed: '+err.message})
+}
+function logoutDoctor(){
+auth.signOut();currentDoctor=null;
+document.getElementById('doctorSubtitle').textContent='Secure login with your doctor email';
+document.getElementById('doctorDashboard').style.display='none';
+document.getElementById('doctorLogin').style.display='block';
+document.getElementById('doctorEmail').value='';document.getElementById('doctorPassword').value='';document.getElementById('loginError').textContent='';document.getElementById('bookingList').innerHTML=''
+}
+function loadDoctorSettings(){
+if(!currentDoctor)return;
+db.ref('doctors/'+currentDoctor.id).once('value',snap=>{
+const data=snap.val()||{};
+const savedPayout=document.getElementById('payoutSaved');
+if(data.payoutNumber){savedPayout.style.display='block';savedPayout.textContent='Saved payout number: '+data.payoutNumber;document.getElementById('doctorPayoutNumber').value=data.payoutNumber}else{savedPayout.style.display='none'}
+const savedWa=document.getElementById('waSaved');
+if(data.whatsappNumber){savedWa.style.display='block';savedWa.textContent='Saved WhatsApp number: '+data.whatsappNumber;document.getElementById('doctorWhatsAppNumber').value=data.whatsappNumber}else{savedWa.style.display='none'}
+})
+}
+function savePayoutNumber(){
+const num=document.getElementById('doctorPayoutNumber').value.trim();
+if(!num||num.length<10)return alert('Enter a valid Mobile Money number');
+db.ref('doctors/'+currentDoctor.id+'/payoutNumber').set(num).then(()=>{
+document.getElementById('payoutSaved').style.display='block';
+document.getElementById('payoutSaved').textContent='Saved payout number: '+num
+}).catch(err=>alert('Failed to save payout number: '+err.message))
+}
+function saveWhatsAppNumber(){
+const num=document.getElementById('doctorWhatsAppNumber').value.trim();
+if(!num||num.length<10)return alert('Enter a valid WhatsApp number (e.g. 256772123456)');
+const normalized=normalizeWhatsApp(num);
+db.ref('doctors/'+currentDoctor.id+'/whatsappNumber').set(normalized).then(()=>{
+document.getElementById('waSaved').style.display='block';
+document.getElementById('waSaved').textContent='Saved WhatsApp number: '+normalized;
+document.getElementById('doctorWhatsAppNumber').value=normalized
+}).catch(err=>alert('Failed to save WhatsApp number: '+err.message))
+}
+function statusBadge(status){
+if(status==='paid'||status==='confirmed'||status==='delivered'){return '<span class="status-badge status-paid">'+status.toUpperCase()+'</span>'}
+return '<span class="status-badge status-pending">PENDING</span>'
+}
+function listenBookings(doctorId){
+const list=document.getElementById('bookingList');
+list.innerHTML='<div class="empty-msg">Loading bookings...</div>';
+db.ref('bookings/'+doctorId).once('value',snapshot=>{
+const data=snapshot.val();
+if(!data){list.innerHTML='<div class="empty-msg">No bookings yet for '+currentDoctor.name+'.</div>';return}
+const bookings=Object.values(data).reverse();
+list.innerHTML=bookings.map(b=>{
+const paid=b.paymentStatus==='paid';
+const action=paid?`<a href="${b.videoUrl}" target="_blank" rel="noopener">Join Same Video Room</a>`:'<div class="locked-box">🔒 Video room locked until Admin confirms payment (PAID).</div>';
+return `
+<div class="booking-card">
+<h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
+<div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId||'N/A'}</div>
+<p>Fee: ${b.fee.toLocaleString()} UGX</p>
+${b.symptoms&&b.symptoms!=='Not provided'?`<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>`:''}
+<p>Time: ${b.time}</p>
+${action}
+</div>`
+}).join('')
+}).catch(err=>{list.innerHTML='<div class="empty-msg">Database read error: '+err.message+'</div>'})
+}
+
+function loginAdmin(){
+const email=document.getElementById('adminEmail').value.trim().toLowerCase();
+const password=document.getElementById('adminPassword').value;
+const errBox=document.getElementById('adminLoginError');
+errBox.textContent='Logging in...';
+if(email!==ADMIN_EMAIL.toLowerCase()){errBox.textContent='Only the site owner email can access Admin.';return}
+auth.signInWithEmailAndPassword(email,password).then(cred=>{
+adminUser=cred.user;
+errBox.textContent='';
+document.getElementById('adminPassword').value='';
+document.getElementById('adminSubtitle').textContent='Logged in as Owner ('+email+')';
+document.getElementById('adminLogin').style.display='none';
+document.getElementById('adminDashboard').style.display='block';
+loadAdminDoctors();loadAdminMedicines();listenAdminBookings();listenAdminOrders()
+}).catch(err=>{errBox.textContent='Login failed: '+err.message})
+}
+function logoutAdmin(){
+auth.signOut();adminUser=null;
+document.getElementById('adminSubtitle').textContent='Login with owner email to manage doctors, products & orders';
+document.getElementById('adminDashboard').style.display='none';
+document.getElementById('adminLogin').style.display='block';
+document.getElementById('adminEmail').value='';document.getElementById('adminPassword').value='';document.getElementById('adminLoginError').textContent='';
+document.getElementById('adminList').innerHTML='';document.getElementById('doctorAdminList').innerHTML='';document.getElementById('medicineAdminList').innerHTML='';document.getElementById('orderAdminList').innerHTML=''
+}
+function makeMeAdmin(){
+if(!adminUser)return alert('Login first with owner email.');
+const uid=adminUser.uid;
+db.ref('admins/'+uid).set(true).then(()=>{
+document.getElementById('makeAdminMsg').style.color='#16a34a';
+document.getElementById('makeAdminMsg').textContent='Admin UID saved: '+uid
+}).catch(err=>{
+document.getElementById('makeAdminMsg').style.color='#dc2626';
+document.getElementById('makeAdminMsg').textContent='Failed: '+err.message
+})
+}
+function toggleAdminDoctors(){
+const sec=document.getElementById('adminDoctorsSection');
+const btn=document.getElementById('toggleDoctorsBtn');
+if(sec.style.display==='none'){sec.style.display='block';btn.textContent='Hide Doctors'}
+else{sec.style.display='none';btn.textContent='Show Doctors'}
+}
+function loadAdminDoctors(){
+const box=document.getElementById('doctorAdminList');
+box.innerHTML='<div class="empty-msg">Loading doctors...</div>';
+db.ref('doctors').once('value').then(snap=>{
+const data=snap.val()||{};
+adminDoctorsCache=Object.keys(data).map(id=>({id,...data[id],active:data[id].active!==false}));
+if(!adminDoctorsCache.length){box.innerHTML='<div class="empty-msg">No doctors yet. Add one above.</div>';return}
+box.innerHTML=adminDoctorsCache.map(d=>`
+<div class="booking-card">
+<h3>${d.name} ${d.active?'':'<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
+<p>${d.specialty} · ${Number(d.fee||0).toLocaleString()} UGX</p>
+<p>Email: ${d.email||'N/A'}</p>
+<p>ID: <b>${d.id}</b></p>
+<button class="action-btn" onclick="toggleDoctorActive('${d.id}',${!d.active})">${d.active?'Deactivate':'Activate'}</button>
+<button class="action-btn red" onclick="deleteDoctor('${d.id}')">Delete Doctor</button>
+</div>`).join('')
+}).catch(err=>{box.innerHTML='<div class="empty-msg">Failed to load doctors: '+err.message+'</div>'})
+}
+function addDoctor(){
+const name=document.getElementById('newDocName').value.trim();
+const specialty=document.getElementById('newDocSpecialty').value.trim();
+const fee=Number(document.getElementById('newDocFee').value);
+const email=document.getElementById('newDocEmail').value.trim().toLowerCase();
+if(!name||!specialty||!fee||!email)return alert('Please fill all doctor fields (name, specialty, fee, email).');
+db.ref('doctors').push().set({name,specialty,fee,email,active:true}).then(()=>{
+document.getElementById('newDocName').value='';document.getElementById('newDocSpecialty').value='';document.getElementById('newDocFee').value='';document.getElementById('newDocEmail').value='';
+alert('Doctor added. Remember to also create their login in Firebase Authentication with email: '+email);
+loadAdminDoctors()
+}).catch(err=>alert('Failed to add doctor: '+err.message))
+}
+function toggleDoctorActive(id,active){
+db.ref('doctors/'+id).update({active}).then(()=>loadAdminDoctors()).catch(err=>alert('Failed: '+err.message))
+}
+function deleteDoctor(id){
+if(!confirm('Delete this doctor permanently? Their bookings will remain.'))return;
+db.ref('doctors/'+id).remove().then(()=>loadAdminDoctors()).catch(err=>alert('Delete failed: '+err.message))
+}
+function loadAdminMedicines(){
+const box=document.getElementById('medicineAdminList');
+box.innerHTML='<div class="empty-msg">Loading products...</div>';
+db.ref('medicines').once('value').then(snap=>{
+const data=snap.val()||{};
+adminMedicinesCache=Object.keys(data).map(id=>({id,...data[id],active:data[id].active!==false}));
+if(!adminMedicinesCache.length){box.innerHTML='<div class="empty-msg">No products yet. Add one above.</div>';return}
+box.innerHTML=adminMedicinesCache.map(m=>`
+<div class="booking-card">
+<h3>${m.name} ${m.active?'':'<span class="status-badge status-inactive">INACTIVE</span>'}</h3>
+<p>${m.description||''}</p>
+<p>${Number(m.price||0).toLocaleString()} UGX · Commission: ${Number(m.commissionPercent||20)}%</p>
+<p>Supplier: ${m.supplierPhone||'N/A'}</p>
+<button class="action-btn" onclick="toggleMedicineActive('${m.id}',${!m.active})">${m.active?'Deactivate':'Activate'}</button>
+<button class="action-btn red" onclick="deleteMedicine('${m.id}')">Delete Product</button>
+</div>`).join('')
+}).catch(err=>{box.innerHTML='<div class="empty-msg">Failed to load products: '+err.message+'</div>'})
+}
+function addMedicine(){
+const name=document.getElementById('newMedName').value.trim();
+const description=document.getElementById('newMedDesc').value.trim();
+const price=Number(document.getElementById('newMedPrice').value);
+const image=document.getElementById('newMedImage').value.trim();
+const commissionPercent=Number(document.getElementById('newMedCommission').value)||20;
+const supplierPhone=normalizeWhatsApp(document.getElementById('newMedSupplier').value.trim());
+if(!name||!price)return alert('Product name and price are required.');
+db.ref('medicines').push({name,description,price,image,commissionPercent,supplierPhone,active:true}).then(()=>{
+document.getElementById('newMedName').value='';document.getElementById('newMedDesc').value='';document.getElementById('newMedPrice').value='';document.getElementById('newMedImage').value='';document.getElementById('newMedCommission').value='';document.getElementById('newMedSupplier').value='';
+loadAdminMedicines()
+}).catch(err=>alert('Failed to add product: '+err.message))
+}
+function toggleMedicineActive(id,active){
+db.ref('medicines/'+id).update({active}).then(()=>loadAdminMedicines()).catch(err=>alert('Failed: '+err.message))
+}
+function deleteMedicine(id){
+if(!confirm('Delete this product permanently?'))return;
+db.ref('medicines/'+id).remove().then(()=>loadAdminMedicines()).catch(err=>alert('Delete failed: '+err.message))
+}
+
+function listenAdminOrders(){
+const list=document.getElementById('orderAdminList');
+list.innerHTML='<div class="empty-msg">Loading orders...</div>';
+db.ref('orders').once('value').then(snap=>{
+const data=snap.val()||{};
+adminOrdersCache=Object.keys(data).map(id=>({id,...data[id]}));
+if(!adminOrdersCache.length){list.innerHTML='<div class="empty-msg">No orders yet.</div>';document.getElementById('adminOrderSummary').innerHTML='';return}
+adminOrdersCache.sort((a,b)=>(b.time||'').localeCompare(a.time||''));
+const pending=adminOrdersCache.filter(o=>o.status!=='paid'&&o.status!=='delivered').length;
+const paid=adminOrdersCache.filter(o=>o.status==='paid'||o.status==='delivered').length;
+document.getElementById('adminOrderSummary').innerHTML=`<div>Pending: ${pending}</div><div>Paid: ${paid}</div>`;
+list.innerHTML=adminOrdersCache.map((o,idx)=>{
+const waUrl=o.supplierPhone?'https://wa.me/'+o.supplierPhone+'?text='+encodeURIComponent(`New order #${o.orderCode}\nProduct: ${o.productName}\nCustomer: ${o.customerName} (${o.customerPhone})\nAddress: ${o.address}\nPrice: ${Number(o.price||0).toLocaleString()} UGX\nSupplier payout: ${Number(o.supplierPayout||0).toLocaleString()} UGX`):'#';
+return `
+<div class="booking-card">
+<h3>${o.productName} ${statusBadge(o.status||'pending')}</h3>
+<p>Customer: <b>${o.customerName}</b> (${o.customerPhone})</p>
+<p>Address: ${o.address||'Not provided'}</p>
+<p>Order #${o.orderCode} · ${Number(o.price||0).toLocaleString()} UGX</p>
+<div class="commission-box">
+<div>Price:<br>${Number(o.price||0).toLocaleString()} UGX</div>
+<div style="color:#16a34a">Your Commission (${o.commissionPercent||20}%):<br>${Number(o.commission||0).toLocaleString()} UGX</div>
+<div style="color:#2563eb">Supplier Payout:<br>${Number(o.supplierPayout||0).toLocaleString()} UGX</div>
+</div>
+<p style="margin-top:6px">Time: ${o.time}</p>
+${o.status!=='paid'&&o.status!=='delivered'?`<button class="action-btn green" onclick="markOrderPaid(${idx})">Mark Paid</button>`:''}
+${o.status!=='delivered'?`<button class="action-btn" onclick="markOrderDelivered(${idx})">Mark Delivered</button>`:'<span class="status-badge status-paid">DELIVERED</span>'}
+${o.supplierPhone?`<a class="action-btn whatsapp" style="text-decoration:none;display:inline-block" href="${waUrl}" target="_blank" rel="noopener">Contact Supplier on WhatsApp</a>`:''}
+<button class="action-btn red" onclick="deleteOrder(${idx})">Delete Order</button>
+</div>`
+}).join('')
+}).catch(err=>{list.innerHTML='<div class="empty-msg">Failed to load orders: '+err.message+'</div>'})
+}
+function markOrderPaid(idx){const o=adminOrdersCache[idx];if(!o)return;db.ref('orders/'+o.id).update({status:'paid'}).then(()=>listenAdminOrders())}
+function markOrderDelivered(idx){const o=adminOrdersCache[idx];if(!o)return;db.ref('orders/'+o.id).update({status:'delivered'}).then(()=>listenAdminOrders())}
+function deleteOrder(idx){const o=adminOrdersCache[idx];if(!o)return;if(!confirm('Delete this order permanently?'))return;db.ref('orders/'+o.id).remove().then(()=>listenAdminOrders())}
+
+function listenAdminBookings(){
+const list=document.getElementById('adminList');
+list.innerHTML='<div class="empty-msg">Loading all bookings...</div>';
+Promise.all([db.ref('bookings').once('value'),db.ref('doctors').once('value')]).then(([bookingsSnap,doctorsSnap])=>{
+const data=bookingsSnap.val();const docData=doctorsSnap.val()||{};
+if(!data){list.innerHTML='<div class="empty-msg">No bookings in database yet.</div>';document.getElementById('adminSummary').innerHTML='';return}
+let all=[];
+Object.keys(data).forEach(docId=>{
+const group=data[docId];
+if(group&&typeof group==='object'){
+Object.keys(group).forEach(key=>{
+const b=group[key];
+if(b&&b.patientName){
+b._path='bookings/'+docId+'/'+key;
+b._payoutNumber=(docData[docId]&&docData[docId].payoutNumber)||'';
+b._whatsappNumber=(docData[docId]&&docData[docId].whatsappNumber)||'';
+all.push(b)
+}
+})
+}
+});
+all.sort((a,b)=>(b.time||'').localeCompare(a.time||''));
+adminBookingsCache=all;
+const pendingCount=all.filter(b=>b.paymentStatus!=='paid').length;
+const paidCount=all.filter(b=>b.paymentStatus==='paid').length;
+const payoutSentCount=all.filter(b=>b.payoutStatus==='sent').length;
+document.getElementById('adminSummary').innerHTML=`<div>Pending: ${pendingCount}</div><div>Paid: ${paidCount}</div><div>Payout Sent: ${payoutSentCount}</div>`;
+list.innerHTML=all.map((b,idx)=>{
+const waUrl=b._whatsappNumber?'https://wa.me/'+b._whatsappNumber+'?text='+buildWhatsAppMessage(b):'#';
+return `
+<div class="booking-card">
+<h3>${b.patientName} (${b.phone}) ${statusBadge(b.paymentStatus)}</h3>
+<p>Doctor: <b>${b.doctorName}</b></p>
+<p>Booking Code: <b>${b.bookingCode||'N/A'}</b></p>
+<div class="txn-box"><b>MoMo Txn ID:</b> ${b.txnId||'N/A'}</div>
+${b._payoutNumber?`<div class="payout-box"><b>Doctor Payout Number:</b> ${b._payoutNumber}</div>`:'<div class="payout-box">Doctor payout number not set</div>'}
+${b.symptoms&&b.symptoms!=='Not provided'?`<div class="symptom-box"><b>Symptoms:</b> ${b.symptoms}</div>`:''}
+<div class="commission-box">
+<div>Total Paid:<br>${b.fee.toLocaleString()} UGX</div>
+<div style="color:#16a34a">Owner (${COMMISSION_PERCENT}%):<br>${(b.commission||0).toLocaleString()} UGX</div>
+<div style="color:#2563eb">Doctor Payout:<br>${(b.doctorPayout||0).toLocaleString()} UGX</div>
+</div>
+<p style="margin-top:6px">Time: ${b.time}</p>
+${b.paymentStatus!=='paid'?`<button class="action-btn green" onclick="markPaid(${idx})">Mark Paid</button>`:''}
+${b.payoutStatus!=='sent'?`<button class="action-btn" onclick="markPayoutSent(${idx})">Mark Payout Sent</button>`:'<span class="status-badge status-payout">PAYOUT SENT</span>'}
+${b._whatsappNumber?`<a class="action-btn whatsapp" style="text-decoration:none;display:inline-block" href="${waUrl}" target="_blank" rel="noopener">Notify Doctor on WhatsApp</a>`:''}
+<button class="action-btn red" onclick="deleteBooking(${idx})">Delete</button>
+</div>`
+}).join('')
+}).catch(err=>{list.innerHTML='<div class="empty-msg">Database error: '+err.message+'</div>'})
+}
+function markPaid(idx){
+const b=adminBookingsCache[idx];if(!b||!b._path)return;
+const phoneLast9=normalizePhone(b.phone).slice(-9);
+const lookupKey=phoneLast9+'_'+(b.bookingCode||'');
+Promise.all([db.ref(b._path).update({paymentStatus:'paid'}),db.ref('publicLookup/'+lookupKey).update({paymentStatus:'paid'})]).then(()=>listenAdminBookings())
+}
+function markPayoutSent(idx){
+const b=adminBookingsCache[idx];if(!b||!b._path)return;
+db.ref(b._path).update({payoutStatus:'sent'}).then(()=>listenAdminBookings())
+}
+function deleteBooking(idx){
+const b=adminBookingsCache[idx];if(!b||!b._path)return;
+if(!confirm('Delete this booking permanently?'))return;
+const phoneLast9=normalizePhone(b.phone).slice(-9);
+const lookupKey=phoneLast9+'_'+(b.bookingCode||'');
+Promise.all([db.ref(b._path).remove(),db.ref('publicLookup/'+lookupKey).remove().catch(()=>{})]).then(()=>listenAdminBookings()).catch(err=>alert('Delete failed: '+err.message))
+}
+function deleteAllBookings(){
+if(!confirm('Delete ALL doctor bookings permanently? This cannot be undone.'))return;
+if(!confirm('Are you absolutely sure? Press OK to delete all bookings.'))return;
+db.ref('bookings').once('value').then(snap=>{
+const data=snap.val()||{};const tasks=[];
+Object.keys(data).forEach(docId=>{
+const group=data[docId];
+if(group&&typeof group==='object'){
+Object.keys(group).forEach(key=>{tasks.push(db.ref('bookings/'+docId+'/'+key).remove())})
+}
+});
+tasks.push(db.ref('publicLookup').remove());
+return Promise.all(tasks)
+}).then(()=>{alert('All bookings deleted.');listenAdminBookings()}).catch(err=>alert('Delete failed: '+err.message))
+}
+function deleteAllOrders(){
+if(!confirm('Delete ALL product orders permanently? This cannot be undone.'))return;
+if(!confirm('Are you absolutely sure? Press OK to delete all orders.'))return;
+db.ref('orders').remove().then(()=>{alert('All orders deleted.');listenAdminOrders()}).catch(err=>alert('Delete failed: '+err.message))
+}
+
+function injectProductJsonLd(){
+db.ref('medicines').once('value').then(snap=>{
+const data=snap.val()||{};
+const base='https://penfieldfrank-cloud.github.io/ask-a-doctor/';
+const items=Object.keys(data).filter(id=>data[id]&&data[id].active!==false).map(id=>({
+"@type":"Product","name":data[id].name||'Product',"image":data[id].image||(base+'logo.png'),"description":data[id].description||'',"sku":id,
+"brand":{"@type":"Brand","name":"Ask a Doctor Uganda"},
+"offers":{"@type":"Offer","url":base,"priceCurrency":"UGX","price":String(Number(data[id].price||0)),"availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Ask a Doctor Uganda"}}
+}));
+if(!items.length)return;
+const script=document.createElement('script');
+script.type='application/ld+json';
+script.textContent=JSON.stringify({"@context":"https://schema.org","@graph":items});
+document.head.appendChild(script)
+})
+}
+
+initPaymentNumbers();
+loadDoctorsFromFirebase();
+loadMedicinesFromFirebase();
+injectProductJsonLd();
+</script>
 </body>
 </html>
