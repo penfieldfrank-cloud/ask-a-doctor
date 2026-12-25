@@ -31,7 +31,13 @@
     .doctor-card .info p, .booking-card p { font-size: 13px; color: #64748b; margin-top: 2px; }
     .doctor-card .info .fee { color: #2563eb; font-weight: 600; margin-top: 6px; }
     .doctor-card button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .doctor-card img { flex-shrink: 0; }
+    .doctor-card img {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+    }
 
     .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-bg.show { display: flex; }
