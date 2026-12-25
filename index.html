@@ -421,10 +421,7 @@ symptoms:symptoms||'Not provided',paymentStatus:'pending_verification',bookingCo
 })
 }).then(()=>{closeModal();showSuccess(bookingData,videoUrl)}).catch(err=>{payMsg.style.color='#dc2626';payMsg.textContent='Failed to save booking: '+err.message})
 }
-function buildWhatsAppMessage(b){
-return encodeURIComponent(`New booking for ${b.doctorName}\nPatient: ${b.patientName}\nPhone: ${b.phone}\nTxn ID: ${b.txnId}\nFee: ${b.fee.toLocaleString()} UGX\nSymptoms: ${b.symptoms}\nBooking Code: ${b.bookingCode}\nVideo room: ${b.videoUrl}`)
-}
-function showSuccess(bookingData,videoUrl){
+  function showSuccess(bookingData,videoUrl){
 document.getElementById('successDoctor').textContent=selectedDoctor.name;
 document.getElementById('successCode').textContent=bookingData.bookingCode;
 const link=document.getElementById('consultLink');link.href=videoUrl;link.textContent='Join Video Consultation';
@@ -720,6 +717,9 @@ loadAdminMedicines()
 }).catch(err=>alert('Failed to add product: '+err.message))
 }
 function toggleMedicineActive(id,active){
+db.ref('medicines/'+id).update({active}).then(()=>loadAdminMedicines()).catch(err=>alert('Failed: '+err.message))
+  }
+  function toggleMedicineActive(id,active){
 db.ref('medicines/'+id).update({active}).then(()=>loadAdminMedicines()).catch(err=>alert('Failed: '+err.message))
 }
 function deleteMedicine(id){
