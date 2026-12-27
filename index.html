@@ -97,6 +97,23 @@ header p{font-size:13px;color:#64748b;margin-top:4px}
 .faq-item p{font-size:13px;color:#64748b}
 .commission-box{display:flex;gap:10px;margin-top:8px}
 .commission-box div{flex:1;background:#f8fafc;padding:8px;border-radius:6px;font-size:12px;text-align:center;font-weight:600}
+
+/* NEW: See More buttons */
+.see-more-btn{
+  display:block;
+  width:100%;
+  margin:10px 0 18px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.see-more-btn:hover{background:#1d4ed8}
+.hidden-item{display:none!important}
 </style>
 </head>
 <body>
@@ -120,12 +137,14 @@ header p{font-size:13px;color:#64748b;margin-top:4px}
 
 <h2 style="margin:16px 0 10px;font-size:18px;color:#1e293b">Doctors</h2>
 <div id="doctorList"></div>
+<button id="seeMoreDoctorsBtn" class="see-more-btn" style="display:none" onclick="toggleDoctorsSeeMore()">See More Doctors</button>
 
 <h2 style="margin:20px 0 10px;font-size:18px;color:#1e293b">Pharmacy & Supplements</h2>
 <div class="search-box">
-<input id="medicineSearch" placeholder="Search products (e.g. vitamin, omega, ginseng...)" oninput="renderMedicines()">
+<input id="medicineSearch" placeholder="Search products (e.g. vitamin, omega, ginseng...)" oninput="onMedicineSearch()">
 </div>
 <div id="medicineList"></div>
+<button id="seeMoreProductsBtn" class="see-more-btn" style="display:none" onclick="toggleProductsSeeMore()">See More Products</button>
 
 <div class="modal-bg" id="payModal">
 <div class="modal">
@@ -274,7 +293,14 @@ header p{font-size:13px;color:#64748b;margin-top:4px}
 <div id="doctorAdminList"></div>
 </div>
 
-<h3 style="margin:16px 0 8px;font-size:15px">Add Product (Medicine / Supplement)</h3>
+<!-- NEW: Admin hide/show products button -->
+<div style="display:flex;justify-content:flex-end;margin:16px 0 8px">
+<button id="toggleAdminProductsBtn" onclick="toggleAdminProducts()" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Hide Products</button>
+</div>
+
+<!-- NEW: Wrapped product add/manage section -->
+<div id="adminProductsSection">
+<h3 style="margin:0 0 8px;font-size:15px">Add Product (Medicine / Supplement)</h3>
 <div class="payout-form">
 <input id="newMedName" placeholder="Product name (e.g. Osavi Vitamin B12 60 caps)">
 <input id="newMedDesc" placeholder="Short description">
@@ -287,6 +313,7 @@ header p{font-size:13px;color:#64748b;margin-top:4px}
 
 <h3 style="margin:12px 0 8px;font-size:15px">Manage Products</h3>
 <div id="medicineAdminList"></div>
+</div>
 
 <h3 style="margin:16px 0 8px;font-size:15px">Product Orders</h3>
 <div class="summary-box" id="adminOrderSummary"></div>
@@ -334,6 +361,11 @@ const ADMIN_EMAIL="penfieldfrank@gmail.com";
 let doctors=[],selectedDoctor=null,currentDoctor=null,adminUser=null,adminDoctorsCache=[];
 let medicines=[],selectedMedicine=null,adminMedicinesCache=[],adminOrdersCache=[],adminBookingsCache=[];
 
+/* NEW: See More / Hide Products state */
+let doctorsExpanded=false;
+let productsExpanded=false;
+let adminProductsVisible=true;
+
 function initPaymentNumbers(){
 document.getElementById('mtnNumDisplay').textContent=MTN_NUMBER||'Not available';
 const airtelDisplay=document.getElementById('airtelNumDisplay');
@@ -369,16 +401,39 @@ if(adminUser){document.getElementById('adminLogin').style.display='none';documen
 else{document.getElementById('adminLogin').style.display='block';document.getElementById('adminDashboard').style.display='none'}
 }
 }
+
+/* UPDATED: Doctors show 5 first */
 function renderDoctors(){
 const list=document.getElementById('doctorList');
-if(!doctors.length){list.innerHTML='<div class="empty-msg">No doctors available right now.</div>';return}
-list.innerHTML=doctors.map(d=>`
+const btn=document.getElementById('seeMoreDoctorsBtn');
+if(!doctors.length){
+list.innerHTML='<div class="empty-msg">No doctors available right now.</div>';
+if(btn)btn.style.display='none';
+return;
+}
+const limit=5;
+const visibleDoctors=doctorsExpanded?doctors:doctors.slice(0,limit);
+list.innerHTML=visibleDoctors.map(d=>`
 <div class="doctor-card">
 ${d.photo?`<img src="${d.photo}" alt="${d.name}" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`:''}
 <div class="info" style="flex:1"><h3>${d.name}</h3><p>${d.specialty}</p><p class="fee">${d.fee.toLocaleString()} UGX</p></div>
 <button onclick="openPay('${d.id}')">Book</button>
-</div>`).join('')
+</div>`).join('');
+
+if(btn){
+if(doctors.length>limit){
+btn.style.display='block';
+btn.textContent=doctorsExpanded?'See Less Doctors':'See More Doctors';
+}else{
+btn.style.display='none';
 }
+}
+}
+function toggleDoctorsSeeMore(){
+doctorsExpanded=!doctorsExpanded;
+renderDoctors();
+}
+
 function openPay(id){
 selectedDoctor=doctors.find(d=>d.id===id);if(!selectedDoctor)return;
 document.getElementById('payFee').textContent=selectedDoctor.fee.toLocaleString();
@@ -392,8 +447,6 @@ function normalizeWhatsApp(num){let clean=(num||'').replace(/\D/g,'');if(clean.s
 function normalizePhone(phone){return(phone||'').replace(/\D/g,'')}
 function generateBookingCode(){return String(Math.floor(1000+Math.random()*9000))}
 
-/* FIX: This function was missing and caused:
-   "Database error: buildWhatsAppMessage is not defined" */
 function buildWhatsAppMessage(b){
 const patient=(b&&b.patientName)||'Patient';
 const doctor=(b&&b.doctorName)||'Doctor';
@@ -403,7 +456,7 @@ const phone=(b&&b.phone)||'';
 const time=(b&&b.time)||'';
 const text=`Hello ${doctor}, booking #${code} from ${patient} (${phone}) for ${fee} UGX${time?' at '+time:''}. Please check your dashboard.`;
 return encodeURIComponent(text)
-  }
+}
 
 function submitManualPayment(){
 const name=document.getElementById('patientName').value.trim();
@@ -434,16 +487,19 @@ symptoms:symptoms||'Not provided',paymentStatus:'pending_verification',bookingCo
 })
 }).then(()=>{closeModal();showSuccess(bookingData,videoUrl)}).catch(err=>{payMsg.style.color='#dc2626';payMsg.textContent='Failed to save booking: '+err.message})
 }
-  function showSuccess(bookingData,videoUrl){
+function showSuccess(bookingData,videoUrl){
 document.getElementById('successDoctor').textContent=selectedDoctor.name;
 document.getElementById('successCode').textContent=bookingData.bookingCode;
 const link=document.getElementById('consultLink');link.href=videoUrl;link.textContent='Join Video Consultation';
 document.getElementById('doctorList').style.display='none';
+const btn=document.getElementById('seeMoreDoctorsBtn');if(btn)btn.style.display='none';
 document.getElementById('successBox').classList.add('show')
 }
 function resetApp(){
 document.getElementById('successBox').classList.remove('show');
 document.getElementById('doctorList').style.display='block';
+doctorsExpanded=false;
+   renderDoctors();
 document.getElementById('patientName').value='';document.getElementById('phone').value='';document.getElementById('txnId').value='';document.getElementById('symptoms').value='';document.getElementById('payMsg').textContent=''
 }
 
@@ -457,19 +513,48 @@ commissionPercent:Number(data[id].commissionPercent||20),supplierPhone:data[id].
 renderMedicines()
 }).catch(err=>{document.getElementById('medicineList').innerHTML='<div class="empty-msg">Failed to load products: '+err.message+'</div>'})
 }
+
+/* UPDATED: Products show 4 first */
 function renderMedicines(){
 const list=document.getElementById('medicineList');
+const btn=document.getElementById('seeMoreProductsBtn');
 const searchInput=document.getElementById('medicineSearch');
 const query=(searchInput?searchInput.value:'').toLowerCase().trim();
 const filtered=medicines.filter(m=>!query||(m.name||'').toLowerCase().includes(query)||(m.description||'').toLowerCase().includes(query));
-if(!filtered.length){list.innerHTML='<div class="empty-msg">'+(query?'No products match your search.':'No products listed yet.')+'</div>';return}
-list.innerHTML=filtered.map(m=>`
+
+if(!filtered.length){
+list.innerHTML='<div class="empty-msg">'+(query?'No products match your search.':'No products listed yet.')+'</div>';
+if(btn)btn.style.display='none';
+return;
+}
+
+const limit=4;
+const visibleProducts=productsExpanded?filtered:filtered.slice(0,limit);
+list.innerHTML=visibleProducts.map(m=>`
 <div class="doctor-card">
 ${m.image?`<img src="${m.image}" alt="${m.name}" style="width:110px;height:110px;border-radius:10px;object-fit:cover">`:''}
 <div class="info" style="flex:1"><h3>${m.name}</h3><p>${m.description||''}</p><p class="fee">${m.price.toLocaleString()} UGX</p></div>
 <button onclick="openOrder('${m.id}')">Order</button>
-</div>`).join('')
+</div>`).join('');
+
+if(btn){
+if(filtered.length>limit){
+btn.style.display='block';
+btn.textContent=productsExpanded?'See Less Products':'See More Products';
+}else{
+btn.style.display='none';
 }
+}
+}
+function toggleProductsSeeMore(){
+productsExpanded=!productsExpanded;
+renderMedicines();
+}
+function onMedicineSearch(){
+productsExpanded=false;
+renderMedicines();
+}
+
 function openOrder(id){
 selectedMedicine=medicines.find(m=>m.id===id);if(!selectedMedicine)return;
 document.getElementById('orderMedName').textContent=selectedMedicine.name;
@@ -500,12 +585,15 @@ closeOrderModal();
 document.getElementById('orderSuccessText').textContent='Order #'+orderCode+' for '+selectedMedicine.name+' ('+selectedMedicine.price.toLocaleString()+' UGX) received.';
 document.getElementById('orderSuccessNote').textContent='Send '+selectedMedicine.price.toLocaleString()+' UGX to MTN 0791595961. We will contact you on '+phone+' to confirm delivery.';
 document.getElementById('medicineList').style.display='none';
+const btn=document.getElementById('seeMoreProductsBtn');if(btn)btn.style.display='none';
 document.getElementById('orderSuccessBox').classList.add('show')
 }).catch(err=>{msg.style.color='#dc2626';msg.textContent='Failed to save order: '+err.message})
 }
 function resetOrder(){
 document.getElementById('orderSuccessBox').classList.remove('show');
 document.getElementById('medicineList').style.display='block';
+productsExpanded=false;
+renderMedicines();
 document.getElementById('orderName').value='';document.getElementById('orderPhone').value='';document.getElementById('orderAddress').value=''
 }
 
@@ -633,6 +721,8 @@ document.getElementById('adminPassword').value='';
 document.getElementById('adminSubtitle').textContent='Logged in as Owner ('+email+')';
 document.getElementById('adminLogin').style.display='none';
 document.getElementById('adminDashboard').style.display='block';
+adminProductsVisible=true;
+applyAdminProductsVisibility();
 loadAdminDoctors();loadAdminMedicines();listenAdminBookings();listenAdminOrders()
 }).catch(err=>{errBox.textContent='Login failed: '+err.message})
 }
@@ -642,7 +732,9 @@ document.getElementById('adminSubtitle').textContent='Login with owner email to 
 document.getElementById('adminDashboard').style.display='none';
 document.getElementById('adminLogin').style.display='block';
 document.getElementById('adminEmail').value='';document.getElementById('adminPassword').value='';document.getElementById('adminLoginError').textContent='';
-document.getElementById('adminList').innerHTML='';document.getElementById('doctorAdminList').innerHTML='';document.getElementById('medicineAdminList').innerHTML='';document.getElementById('orderAdminList').innerHTML=''
+document.getElementById('adminList').innerHTML='';document.getElementById('doctorAdminList').innerHTML='';document.getElementById('medicineAdminList').innerHTML='';document.getElementById('orderAdminList').innerHTML='';
+adminProductsVisible=true;
+applyAdminProductsVisibility();
 }
 function makeMeAdmin(){
 if(!adminUser)return alert('Login first with owner email.');
@@ -661,6 +753,19 @@ const btn=document.getElementById('toggleDoctorsBtn');
 if(sec.style.display==='none'){sec.style.display='block';btn.textContent='Hide Doctors'}
 else{sec.style.display='none';btn.textContent='Show Doctors'}
 }
+
+/* NEW: Admin hide/show products */
+function toggleAdminProducts(){
+adminProductsVisible=!adminProductsVisible;
+applyAdminProductsVisibility();
+}
+function applyAdminProductsVisibility(){
+const sec=document.getElementById('adminProductsSection');
+const btn=document.getElementById('toggleAdminProductsBtn');
+if(sec)sec.style.display=adminProductsVisible?'block':'none';
+if(btn)btn.textContent=adminProductsVisible?'Hide Products':'Show Products';
+}
+
 function loadAdminDoctors(){
 const box=document.getElementById('doctorAdminList');
 box.innerHTML='<div class="empty-msg">Loading doctors...</div>';
@@ -697,8 +802,8 @@ db.ref('doctors/'+id).update({active}).then(()=>loadAdminDoctors()).catch(err=>a
 function deleteDoctor(id){
 if(!confirm('Delete this doctor permanently? Their bookings will remain.'))return;
 db.ref('doctors/'+id).remove().then(()=>loadAdminDoctors()).catch(err=>alert('Delete failed: '+err.message))
-}
-function loadAdminMedicines(){
+   }
+   function loadAdminMedicines(){
 const box=document.getElementById('medicineAdminList');
 box.innerHTML='<div class="empty-msg">Loading products...</div>';
 db.ref('medicines').once('value').then(snap=>{
